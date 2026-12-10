@@ -2,15 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Business Profile — RGS QR CONNECT</title>
   <meta name="theme-color" content="#0f172a" />
   <style>
     :root {
-      --bg: #eef2f6;
+      --bg: #f1f5f9;
       --surface: #ffffff;
       --surface-alt: #f8fafc;
       --dark: #0f172a;
+      --dark-soft: #1e293b;
       --primary: #0284c7;
       --primary-hover: #0369a1;
       --primary-soft: #e0f2fe;
@@ -19,245 +20,428 @@
       --danger: #dc2626;
       --danger-soft: #fee2e2;
       --text: #0f172a;
+      --text-secondary: #334155;
       --text-muted: #64748b;
       --border: #e2e8f0;
-      --shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
+      --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 18px 45px rgba(15, 23, 42, 0.1);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: linear-gradient(180deg, #e2e8f0 0%, #f8fafc 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      padding: 18px 14px 36px;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
+      line-height: 1.5;
     }
 
     .hidden { display: none !important; }
 
-    .container {
+    /* Full-Screen App Shell */
+    .app-shell {
+      min-height: 100dvh;
       width: 100%;
-      max-width: 500px;
-    }
-
-    .profile-card {
-      background: var(--surface);
-      border-radius: 22px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      border: 1px solid rgba(226, 232, 240, 0.9);
-    }
-
-    /* Cover & Avatar */
-    .hero-banner {
-      height: 130px;
-      background: linear-gradient(135deg, #0f172a 0%, #0369a1 60%, #0ea5e9 100%);
-      position: relative;
-    }
-    .hero-top-actions {
-      position: absolute;
-      top: 12px;
-      right: 12px;
       display: flex;
-      gap: 8px;
+      flex-direction: column;
+      background: var(--bg);
     }
-    .pill-btn {
-      background: rgba(255, 255, 255, 0.18);
-      backdrop-filter: blur(8px);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 6px 12px;
-      border-radius: 999px;
+
+    /* Full-Width Hero Banner */
+    .hero-banner {
+      position: relative;
+      width: 100%;
+      height: 156px;
+      background: linear-gradient(135deg, #0b1120 0%, #0f172a 38%, #0369a1 78%, #0ea5e9 100%);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .hero-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 25%, rgba(56, 189, 248, 0.28), transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(14, 165, 233, 0.25), transparent 50%);
+      pointer-events: none;
+    }
+
+    .hero-topbar {
+      position: relative;
+      z-index: 2;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top)) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255, 255, 255, 0.9);
       font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s, transform 0.12s;
     }
-    .pill-btn:hover { background: rgba(255, 255, 255, 0.28); }
+    .pill-btn:hover { background: rgba(255, 255, 255, 0.26); }
+    .pill-btn:active { transform: scale(0.96); }
+
+    /* Profile Content Shell (Mobile-First Full-Screen) */
+    .profile-shell {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      animation: fadeUp 0.35s ease-out;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .profile-layout {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      margin-top: -28px;
+      border-radius: 26px 26px 0 0;
+      position: relative;
+      z-index: 3;
+      box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    .identity-card {
+      padding: 0 18px 20px;
+    }
 
     .avatar-wrap {
       display: flex;
       justify-content: center;
       margin-top: -54px;
       position: relative;
-      z-index: 2;
+      z-index: 4;
     }
+
     .biz-logo {
       width: 108px;
       height: 108px;
-      border-radius: 24px;
-      border: 4px solid #fff;
-      background: #fff;
+      border-radius: 26px;
+      border: 4px solid var(--surface);
+      background: var(--surface);
       object-fit: cover;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 32px;
+      font-size: 34px;
       font-weight: 800;
       color: var(--primary);
+      background-image: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%);
     }
 
     .header-info {
       text-align: center;
-      padding: 14px 20px 18px;
+      padding: 14px 6px 18px;
     }
+
     .biz-name {
-      font-size: 23px;
+      font-size: clamp(22px, 4vw, 26px);
       font-weight: 800;
       color: var(--text);
       line-height: 1.25;
+      overflow-wrap: anywhere;
     }
+
     .category-badge {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 4px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 5px 13px;
       border-radius: 999px;
       background: var(--primary-soft);
-      color: var(--primary);
+      color: var(--primary-hover);
       font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-    .owner-line {
-      margin-top: 8px;
-      font-size: 13px;
-      color: var(--text-muted);
+      letter-spacing: 0.5px;
     }
 
-    /* Quick Action Buttons */
+    .owner-line {
+      margin-top: 8px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Quick Actions */
     .quick-actions {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
-      padding: 0 18px 18px;
+      margin-bottom: 14px;
     }
+
     .action-tile {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 12px 6px;
-      border-radius: 14px;
+      min-height: 68px;
+      padding: 11px 6px;
+      border-radius: 16px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
       text-decoration: none;
       color: var(--text);
       font-size: 12px;
-      font-weight: 600;
-      transition: transform 0.12s, background 0.15s;
+      font-weight: 700;
+      transition: transform 0.14s, background 0.15s, box-shadow 0.15s;
       cursor: pointer;
     }
-    .action-tile:hover { transform: translateY(-2px); background: #f1f5f9; }
-    .action-tile.call { background: var(--primary-soft); color: var(--primary); border-color: #bae6fd; }
-    .action-tile.wa { background: var(--whatsapp-soft); color: var(--whatsapp); border-color: #bbf7d0; }
-    .action-icon { font-size: 20px; line-height: 1; }
+    .action-tile:hover {
+      transform: translateY(-2px);
+      background: #f1f5f9;
+      box-shadow: var(--shadow-sm);
+    }
+    .action-tile:active { transform: scale(0.96); }
+    .action-tile.call {
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border-color: #bae6fd;
+    }
+    .action-tile.wa {
+      background: var(--whatsapp-soft);
+      color: #15803d;
+      border-color: #bbf7d0;
+    }
 
     .primary-cta-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      padding: 0 18px 20px;
     }
+
     .btn-cta {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 8px;
+      min-height: 48px;
       padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 13.5px;
+      border-radius: 14px;
+      font-size: 14px;
       font-weight: 700;
       border: 1px solid var(--border);
       cursor: pointer;
       text-decoration: none;
+      transition: transform 0.12s, background 0.15s, box-shadow 0.15s;
     }
-    .btn-cta.dark { background: var(--dark); color: #fff; border-color: var(--dark); }
-    .btn-cta.light { background: #fff; color: var(--text); }
+    .btn-cta:active { transform: scale(0.97); }
+    .btn-cta.dark {
+      background: var(--dark);
+      color: #ffffff;
+      border-color: var(--dark);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.16);
+    }
+    .btn-cta.dark:hover { background: var(--dark-soft); }
+    .btn-cta.light {
+      background: var(--surface);
+      color: var(--text);
+    }
+    .btn-cta.light:hover { background: var(--surface-alt); }
 
-    /* Sections */
-    .section {
-      padding: 18px 20px;
+    /* Details Stack */
+    .details-stack {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .detail-card {
+      padding: 20px 18px;
       border-top: 1px solid var(--border);
     }
+
     .section-title {
       font-size: 12px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.7px;
       color: var(--text-muted);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
+
     .description-text {
-      font-size: 14px;
-      color: #334155;
-      line-height: 1.6;
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
       white-space: pre-line;
+      overflow-wrap: anywhere;
     }
 
     .info-row {
       display: flex;
       align-items: flex-start;
-      gap: 12px;
-      padding: 10px 0;
+      gap: 14px;
+      padding: 12px 0;
       border-bottom: 1px dashed var(--border);
     }
-    .info-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .info-row:first-child { padding-top: 2px; }
+    .info-row:last-child { border-bottom: none; padding-bottom: 2px; }
+
     .info-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
+      color: var(--primary);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
       flex-shrink: 0;
     }
-    .info-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
-    .info-val { font-size: 13.5px; font-weight: 600; color: var(--text); word-break: break-word; }
-    .info-val a { color: var(--primary); text-decoration: none; }
 
-    /* Social Grid */
-    .social-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px;
+    .info-body {
+      min-width: 0;
+      flex: 1;
     }
+
+    .info-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .info-val {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .info-val a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .info-val a:hover { text-decoration: underline; }
+
+    .map-inline-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Social Links */
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 10px;
+    }
+
     .social-chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 9px 14px;
-      border-radius: 10px;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 12px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
       color: var(--text);
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 600;
       text-decoration: none;
-      transition: background 0.15s;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.12s;
     }
-    .social-chip:hover { background: var(--primary-soft); color: var(--primary); border-color: #bae6fd; }
+    .social-chip:hover {
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border-color: #bae6fd;
+      transform: translateY(-1px);
+    }
 
-    /* Status Cards (Loading, Unavailable, Not Found) */
+    /* State Views (Centered Full-Screen) */
+    .state-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      width: 100%;
+    }
+
     .state-card {
+      width: 100%;
+      max-width: 440px;
       background: var(--surface);
-      border-radius: 22px;
+      border-radius: 24px;
       padding: 40px 26px;
       text-align: center;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-lg);
       border: 1px solid var(--border);
     }
+
     .state-icon {
-      width: 68px;
-      height: 68px;
-      margin: 0 auto 16px;
+      width: 70px;
+      height: 70px;
+      margin: 0 auto 18px;
       border-radius: 20px;
       display: flex;
       align-items: center;
@@ -268,7 +452,8 @@
     .state-icon.load { background: var(--primary-soft); color: var(--primary); }
 
     .spinner {
-      width: 34px; height: 34px;
+      width: 34px;
+      height: 34px;
       border: 3px solid #bae6fd;
       border-top-color: var(--primary);
       border-radius: 50%;
@@ -276,95 +461,225 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    /* Footer */
     .footer-brand {
+      margin-top: auto;
       text-align: center;
-      margin-top: 18px;
-      font-size: 12px;
+      padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+      font-size: 12.5px;
       color: var(--text-muted);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
     }
     .footer-brand strong { color: var(--dark); }
 
+    /* Toast */
     .toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
-      font-size: 13px; font-weight: 600; z-index: 99; box-shadow: var(--shadow);
+      position: fixed;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--dark);
+      color: #ffffff;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      z-index: 999;
+      box-shadow: var(--shadow-lg);
+      white-space: nowrap;
+      animation: toastIn 0.2s ease-out;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* =========================================================================
+       TABLET & DESKTOP FULL-SCREEN RESPONSIVE LAYOUT (>= 860px)
+       ========================================================================= */
+    @media (min-width: 860px) {
+      .hero-banner {
+        height: 220px;
+      }
+
+      .hero-topbar {
+        padding: 20px 32px;
+      }
+
+      .profile-layout {
+        max-width: 1120px;
+        margin: -94px auto 0;
+        padding: 0 32px 44px;
+        background: transparent;
+        box-shadow: none;
+        border-radius: 0;
+        display: grid;
+        grid-template-columns: 380px minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+      }
+
+      .identity-card {
+        position: sticky;
+        top: 24px;
+        background: var(--surface);
+        border-radius: 24px;
+        padding: 0 24px 26px;
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .avatar-wrap {
+        margin-top: -56px;
+      }
+
+      .biz-logo {
+        width: 116px;
+        height: 116px;
+      }
+
+      .details-stack {
+        gap: 20px;
+      }
+
+      .detail-card {
+        background: var(--surface);
+        border-radius: 24px;
+        padding: 24px 26px;
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .footer-brand {
+        background: transparent;
+        border-top: none;
+        padding: 16px 24px 28px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .quick-actions { gap: 7px; }
+      .action-tile { font-size: 11px; padding: 10px 4px; }
+      .btn-cta { font-size: 13px; padding: 10px; }
     }
   </style>
 </head>
 <body>
-  <main class="container">
+  <div class="app-shell">
     <!-- LOADING STATE -->
-    <section id="loadingState" class="state-card">
-      <div class="state-icon load"><div class="spinner"></div></div>
-      <h2 style="font-size:18px; font-weight:700;">Loading Business Profile...</h2>
-      <p style="font-size:13px; color:var(--text-muted); margin-top:6px;">Fetching verified business information</p>
+    <section id="loadingState" class="state-wrapper">
+      <div class="state-card">
+        <div class="state-icon load"><div class="spinner"></div></div>
+        <h2 style="font-size:19px; font-weight:800;">Loading Business Profile...</h2>
+        <p style="font-size:13.5px; color:var(--text-muted); margin-top:6px;">Fetching verified business information</p>
+      </div>
     </section>
 
     <!-- UNAVAILABLE / DEACTIVATED STATE -->
-    <section id="unavailableState" class="state-card hidden">
-      <div id="unavailLogoWrap" style="margin-bottom:14px;"></div>
-      <div class="state-icon warn">⏸️</div>
-      <h1 id="unavailBizName" style="font-size:21px; font-weight:800;">Profile Unavailable</h1>
-      <p id="unavailMessage" style="font-size:14px; color:var(--text-muted); margin-top:10px; line-height:1.6;">
-        This business QR profile is currently deactivated and unavailable.
-      </p>
-      <div style="margin-top:18px; font-size:12px; color:var(--text-muted);">
-        Status: <strong style="color:var(--danger); text-transform:uppercase;">Unavailable</strong>
+    <section id="unavailableState" class="state-wrapper hidden">
+      <div class="state-card">
+        <div id="unavailLogoWrap" style="margin-bottom:14px;"></div>
+        <div class="state-icon warn">⏸️</div>
+        <h1 id="unavailBizName" style="font-size:21px; font-weight:800;">Profile Unavailable</h1>
+        <p id="unavailMessage" style="font-size:14px; color:var(--text-muted); margin-top:10px; line-height:1.6;">
+          This business QR profile is currently deactivated and unavailable.
+        </p>
+        <div style="margin-top:18px; font-size:12px; color:var(--text-muted);">
+          Status: <strong style="color:var(--danger); text-transform:uppercase;">Unavailable</strong>
+        </div>
       </div>
     </section>
 
     <!-- NOT FOUND / ERROR STATE -->
-    <section id="errorState" class="state-card hidden">
-      <div class="state-icon warn">🔍</div>
-      <h1 id="errorTitle" style="font-size:20px; font-weight:800;">Business Not Found</h1>
-      <p id="errorDesc" style="font-size:14px; color:var(--text-muted); margin-top:8px;">
-        The QR code or business link you opened is invalid or no longer exists.
-      </p>
+    <section id="errorState" class="state-wrapper hidden">
+      <div class="state-card">
+        <div class="state-icon warn">🔍</div>
+        <h1 id="errorTitle" style="font-size:20px; font-weight:800;">Business Not Found</h1>
+        <p id="errorDesc" style="font-size:14px; color:var(--text-muted); margin-top:8px;">
+          The QR code or business link you opened is invalid or no longer exists.
+        </p>
+      </div>
     </section>
 
     <!-- ACTIVE BUSINESS PROFILE -->
-    <article id="profileCard" class="profile-card hidden">
-      <div class="hero-banner">
-        <div class="hero-top-actions">
-          <button id="topShareBtn" type="button" class="pill-btn">Share ↗</button>
+    <article id="profileCard" class="profile-shell hidden">
+      <header class="hero-banner">
+        <div class="hero-topbar">
+          <div class="hero-brand">
+            <span class="brand-dot"></span>
+            <span>RGS QR CONNECT</span>
+          </div>
+          <button id="topShareBtn" type="button" class="pill-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+            <span>Share</span>
+          </button>
         </div>
-      </div>
+      </header>
 
-      <div class="avatar-wrap" id="avatarWrap"></div>
+      <div class="profile-layout">
+        <!-- Left / Top Identity Card -->
+        <aside class="identity-card">
+          <div class="avatar-wrap" id="avatarWrap"></div>
 
-      <div class="header-info">
-        <h1 id="bizName" class="biz-name"></h1>
-        <span id="bizCategory" class="category-badge"></span>
-        <div id="bizOwner" class="owner-line"></div>
-      </div>
+          <div class="header-info">
+            <h1 id="bizName" class="biz-name"></h1>
+            <span id="bizCategory" class="category-badge"></span>
+            <div id="bizOwner" class="owner-line"></div>
+          </div>
 
-      <div id="quickActionsGrid" class="quick-actions"></div>
+          <div id="quickActionsGrid" class="quick-actions"></div>
 
-      <div class="primary-cta-row">
-        <button id="saveContactBtn" type="button" class="btn-cta dark">👤 Save Contact</button>
-        <button id="copyLinkBtn" type="button" class="btn-cta light">🔗 Copy Link</button>
-      </div>
+          <div class="primary-cta-row">
+            <button id="saveContactBtn" type="button" class="btn-cta dark">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="8.5" cy="7" r="4"></circle>
+                <line x1="20" y1="8" x2="20" y2="14"></line>
+                <line x1="23" y1="11" x2="17" y2="11"></line>
+              </svg>
+              <span>Save Contact</span>
+            </button>
+            <button id="copyLinkBtn" type="button" class="btn-cta light">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+              </svg>
+              <span>Copy Link</span>
+            </button>
+          </div>
+        </aside>
 
-      <div id="aboutSection" class="section hidden">
-        <div class="section-title">About Business</div>
-        <p id="bizDescription" class="description-text"></p>
-      </div>
+        <!-- Right / Bottom Details Stack -->
+        <div class="details-stack">
+          <section id="aboutSection" class="detail-card hidden">
+            <div class="section-title">About Business</div>
+            <p id="bizDescription" class="description-text"></p>
+          </section>
 
-      <div class="section">
-        <div class="section-title">Contact & Business Details</div>
-        <div id="contactDetailsList"></div>
-      </div>
+          <section id="contactSection" class="detail-card">
+            <div class="section-title">Contact & Business Details</div>
+            <div id="contactDetailsList"></div>
+          </section>
 
-      <div id="socialSection" class="section hidden">
-        <div class="section-title">Connect Online</div>
-        <div id="socialLinksGrid" class="social-grid"></div>
+          <section id="socialSection" class="detail-card hidden">
+            <div class="section-title">Connect Online</div>
+            <div id="socialLinksGrid" class="social-grid"></div>
+          </section>
+        </div>
       </div>
     </article>
 
     <footer class="footer-brand">
       Powered by <strong>RGS QR CONNECT</strong>
     </footer>
-  </main>
+  </div>
 
   <div id="toastEl" class="toast hidden"></div>
 
@@ -374,6 +689,14 @@
     // =========================================================================
     const API_URL = "https://script.google.com/macros/s/AKfycbzWmhqGehJTtFXuRY_QvCePrbGThkUXaYPDJKvdr7kuVThvex2WEfg7VJ9CUwN4NOav/exec";
     let currentBusiness = null;
+
+    const ICONS = {
+      phone: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
+      whatsapp: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
+      map: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+      email: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`,
+      clock: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`
+    };
 
     document.addEventListener("DOMContentLoaded", () => {
       const slug = extractSlugFromUrl();
@@ -389,7 +712,6 @@
       const querySlug = (params.get("slug") || "").trim();
       if (querySlug) return querySlug;
 
-      // Support pretty path fallback e.g. /p/my-business-slug
       const pathParts = window.location.pathname.split("/").filter(Boolean);
       if (pathParts.length >= 2 && pathParts[0].toLowerCase() === "p") {
         return pathParts[1].trim();
@@ -439,76 +761,99 @@
     function renderActiveProfile(b) {
       document.getElementById("loadingState").classList.add("hidden");
       document.getElementById("profileCard").classList.remove("hidden");
-      document.title = `${b.businessName} — RGS QR CONNECT`;
+      document.title = `${b.businessName || "Business Profile"} — RGS QR CONNECT`;
 
-      // Avatar / Logo
+      // Avatar / Logo (validated URL only)
       const avatarWrap = document.getElementById("avatarWrap");
-      if (b.logoUrl) {
-        avatarWrap.innerHTML = `<img src="${esc(b.logoUrl)}" alt="${esc(b.businessName)}" class="biz-logo" onerror="this.outerHTML='<div class=\\'biz-logo\\'>${esc(initials(b.businessName))}</div>'" />`;
+      const validLogo = safeUrl(b.logoUrl);
+      if (validLogo) {
+        avatarWrap.innerHTML = `<img src="${esc(validLogo)}" alt="${esc(b.businessName)}" class="biz-logo" onerror="this.outerHTML='<div class=\\'biz-logo\\'>${esc(initials(b.businessName))}</div>'" />`;
       } else {
         avatarWrap.innerHTML = `<div class="biz-logo">${esc(initials(b.businessName))}</div>`;
       }
 
       document.getElementById("bizName").textContent = b.businessName || "";
       document.getElementById("bizCategory").textContent = b.category || "Business";
-      document.getElementById("bizOwner").textContent = b.ownerName ? `Managed by ${b.ownerName}` : "";
+      const ownerEl = document.getElementById("bizOwner");
+      if (b.ownerName && String(b.ownerName).trim()) {
+        ownerEl.textContent = `Managed by ${b.ownerName}`;
+      } else {
+        ownerEl.classList.add("hidden");
+      }
+
+      // Strictly validate all contact/location links before rendering
+      const validMobile = cleanPhoneLink(b.mobile);
+      const validMobileDigits = digitsOnly(validMobile);
+      const waDigits = digitsOnly(b.whatsapp || (validMobileDigits.length >= 7 ? validMobile : ""));
+      const mapHref = safeUrl(b.mapsLink); // NEVER guess or open random map search if mapsLink is not added
+      const validEmail = isValidEmail(b.email) ? String(b.email).trim() : "";
 
       // Quick Actions
       const actions = [];
-      if (b.mobile) {
-        actions.push(`<a class="action-tile call" href="tel:${esc(cleanPhoneLink(b.mobile))}"><span class="action-icon">📞</span><span>Call</span></a>`);
+      if (validMobileDigits.length >= 5) {
+        actions.push(`<a class="action-tile call" href="tel:${esc(validMobile)}">${ICONS.phone}<span>Call</span></a>`);
       }
-      const waNum = digitsOnly(b.whatsapp || b.mobile);
-      if (waNum) {
-        const waMsg = encodeURIComponent(`Hello ${b.businessName}, I found your profile via RGS QR CONNECT.`);
-        actions.push(`<a class="action-tile wa" href="https://wa.me/${waNum}?text=${waMsg}" target="_blank" rel="noopener"><span class="action-icon">💬</span><span>WhatsApp</span></a>`);
+      if (waDigits.length >= 7) {
+        const waMsg = encodeURIComponent(`Hello ${b.businessName || ""}, I found your profile via RGS QR CONNECT.`);
+        actions.push(`<a class="action-tile wa" href="https://wa.me/${waDigits}?text=${waMsg}" target="_blank" rel="noopener noreferrer">${ICONS.whatsapp}<span>WhatsApp</span></a>`);
       }
-      const mapHref = safeUrl(b.mapsLink) || (b.address ? `https://maps.google.com/?q=${encodeURIComponent(b.address)}` : "");
       if (mapHref) {
-        actions.push(`<a class="action-tile" href="${esc(mapHref)}" target="_blank" rel="noopener"><span class="action-icon">📍</span><span>Map</span></a>`);
+        actions.push(`<a class="action-tile" href="${esc(mapHref)}" target="_blank" rel="noopener noreferrer">${ICONS.map}<span>Map</span></a>`);
       }
-      if (b.email) {
-        actions.push(`<a class="action-tile" href="mailto:${esc(b.email)}"><span class="action-icon">✉️</span><span>Email</span></a>`);
+      if (validEmail) {
+        actions.push(`<a class="action-tile" href="mailto:${esc(validEmail)}">${ICONS.email}<span>Email</span></a>`);
       }
 
       const quickGrid = document.getElementById("quickActionsGrid");
-      quickGrid.style.gridTemplateColumns = `repeat(${Math.max(actions.length, 1)}, 1fr)`;
-      quickGrid.innerHTML = actions.join("");
+      if (actions.length) {
+        quickGrid.style.gridTemplateColumns = `repeat(${actions.length}, 1fr)`;
+        quickGrid.innerHTML = actions.join("");
+      } else {
+        quickGrid.classList.add("hidden");
+      }
 
       // About Section
-      if (b.description) {
+      if (b.description && String(b.description).trim()) {
         document.getElementById("aboutSection").classList.remove("hidden");
         document.getElementById("bizDescription").textContent = b.description;
       }
 
       // Details List
       const details = [];
-      if (b.mobile) {
-        details.push(buildInfoRow("📞", "Mobile", `<a href="tel:${esc(cleanPhoneLink(b.mobile))}">${esc(b.mobile)}</a>`));
+      if (validMobileDigits.length >= 5) {
+        details.push(buildInfoRow(ICONS.phone, "Mobile", `<a href="tel:${esc(validMobile)}">${esc(b.mobile)}</a>`));
       }
-      if (b.whatsapp && b.whatsapp !== b.mobile) {
-        details.push(buildInfoRow("💬", "WhatsApp", `<a href="https://wa.me/${digitsOnly(b.whatsapp)}" target="_blank" rel="noopener">${esc(b.whatsapp)}</a>`));
+      const explicitWaDigits = digitsOnly(b.whatsapp);
+      if (explicitWaDigits.length >= 7 && b.whatsapp !== b.mobile) {
+        details.push(buildInfoRow(ICONS.whatsapp, "WhatsApp", `<a href="https://wa.me/${explicitWaDigits}" target="_blank" rel="noopener noreferrer">${esc(b.whatsapp)}</a>`));
       }
-      if (b.email) {
-        details.push(buildInfoRow("✉️", "Email", `<a href="mailto:${esc(b.email)}">${esc(b.email)}</a>`));
+      if (validEmail) {
+        details.push(buildInfoRow(ICONS.email, "Email", `<a href="mailto:${esc(validEmail)}">${esc(validEmail)}</a>`));
       }
       if (b.openingHours) {
         const hrsText = typeof b.openingHours === "object"
-          ? Object.entries(b.openingHours).map(([k, v]) => `${k}: ${v}`).join(" | ")
+          ? Object.entries(b.openingHours).filter(([, v]) => String(v || "").trim()).map(([k, v]) => `${k}: ${v}`).join(" | ")
           : String(b.openingHours);
         if (hrsText.trim()) {
-          details.push(buildInfoRow("🕒", "Opening Hours", esc(hrsText)));
+          details.push(buildInfoRow(ICONS.clock, "Opening Hours", esc(hrsText)));
         }
       }
-      if (b.address) {
+      if (b.address && String(b.address).trim()) {
         const addrHtml = mapHref
-          ? `${esc(b.address)}<div style="margin-top:4px;"><a href="${esc(mapHref)}" target="_blank" rel="noopener">Open in Google Maps →</a></div>`
+          ? `${esc(b.address)}<div><a class="map-inline-link" href="${esc(mapHref)}" target="_blank" rel="noopener noreferrer">Open in Google Maps →</a></div>`
           : esc(b.address);
-        details.push(buildInfoRow("📍", "Address", addrHtml));
+        details.push(buildInfoRow(ICONS.map, "Address", addrHtml));
+      } else if (mapHref) {
+        details.push(buildInfoRow(ICONS.map, "Location", `<a href="${esc(mapHref)}" target="_blank" rel="noopener noreferrer">Open in Google Maps →</a>`));
       }
-      document.getElementById("contactDetailsList").innerHTML = details.join("");
 
-      // Social Links
+      if (details.length) {
+        document.getElementById("contactDetailsList").innerHTML = details.join("");
+      } else {
+        document.getElementById("contactSection").classList.add("hidden");
+      }
+
+      // Social Links (strictly validated URLs only)
       const soc = b.socialLinks && typeof b.socialLinks === "object" ? b.socialLinks : {};
       const socMeta = {
         website: { label: "Website", icon: "🌐" },
@@ -524,7 +869,7 @@
         const url = safeUrl(soc[key]);
         if (!url) return;
         const meta = socMeta[key.toLowerCase()] || { label: key, icon: "🔗" };
-        socChips.push(`<a class="social-chip" href="${esc(url)}" target="_blank" rel="noopener">${meta.icon} ${esc(meta.label)}</a>`);
+        socChips.push(`<a class="social-chip" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span>${meta.icon}</span><span>${esc(meta.label)}</span></a>`);
       });
 
       if (socChips.length) {
@@ -534,22 +879,22 @@
 
       // Bind Share, Copy & Save Contact
       document.getElementById("saveContactBtn").addEventListener("click", () => downloadVCard(b));
-      document.getElementById("copyLinkBtn").addEventListener("click", () => {
-        navigator.clipboard.writeText(window.location.href);
+      document.getElementById("copyLinkBtn").addEventListener("click", async () => {
+        await copyToClipboard(window.location.href);
         showToast("Profile link copied!");
       });
       document.getElementById("topShareBtn").addEventListener("click", async () => {
         if (navigator.share) {
           try {
             await navigator.share({
-              title: b.businessName,
-              text: `Check out ${b.businessName} on RGS QR CONNECT`,
+              title: b.businessName || "Business Profile",
+              text: `Check out ${b.businessName || "this business"} on RGS QR CONNECT`,
               url: window.location.href
             });
             return;
           } catch (ignore) {}
         }
-        navigator.clipboard.writeText(window.location.href);
+        await copyToClipboard(window.location.href);
         showToast("Profile link copied!");
       });
     }
@@ -564,9 +909,10 @@
       document.getElementById("unavailMessage").textContent =
         (biz && biz.message) || "This business QR profile is currently deactivated and unavailable.";
 
-      if (biz && biz.logoUrl) {
+      const validLogo = biz ? safeUrl(biz.logoUrl) : "";
+      if (validLogo) {
         document.getElementById("unavailLogoWrap").innerHTML =
-          `<img src="${esc(biz.logoUrl)}" alt="${esc(name)}" style="width:72px;height:72px;border-radius:16px;object-fit:cover;border:1px solid var(--border);" onerror="this.style.display='none'" />`;
+          `<img src="${esc(validLogo)}" alt="${esc(name)}" style="width:76px;height:76px;border-radius:18px;object-fit:cover;border:1px solid var(--border);" onerror="this.style.display='none'" />`;
       }
     }
 
@@ -578,16 +924,17 @@
     }
 
     function downloadVCard(b) {
-      const website = (b.socialLinks && b.socialLinks.website) ? b.socialLinks.website : window.location.href;
+      const website = (b.socialLinks && safeUrl(b.socialLinks.website)) || window.location.href;
+      const cleanLine = (val) => String(val || "").replace(/[\r\n]+/g, " ").trim();
       const lines = [
         "BEGIN:VCARD",
         "VERSION:3.0",
-        `FN:${b.businessName || ""}`,
-        `ORG:${b.businessName || ""}`,
-        b.ownerName ? `TITLE:${b.ownerName}` : "",
-        b.mobile ? `TEL;TYPE=WORK,VOICE:${b.mobile}` : "",
-        b.email ? `EMAIL;TYPE=WORK:${b.email}` : "",
-        b.address ? `ADR;TYPE=WORK:;;${b.address.replace(/[\r\n]+/g, " ")};;;;` : "",
+        `FN:${cleanLine(b.businessName)}`,
+        `ORG:${cleanLine(b.businessName)}`,
+        b.ownerName ? `TITLE:${cleanLine(b.ownerName)}` : "",
+        digitsOnly(b.mobile).length >= 5 ? `TEL;TYPE=WORK,VOICE:${cleanPhoneLink(b.mobile)}` : "",
+        isValidEmail(b.email) ? `EMAIL;TYPE=WORK:${cleanLine(b.email)}` : "",
+        b.address ? `ADR;TYPE=WORK:;;${cleanLine(b.address)};;;;` : "",
         `URL:${website}`,
         `NOTE:RGS QR CONNECT Profile (${window.location.href})`,
         "END:VCARD"
@@ -603,11 +950,30 @@
       showToast("Contact card (.vcf) downloaded!");
     }
 
-    function buildInfoRow(icon, label, valueHtml) {
+    async function copyToClipboard(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+      } catch (ignore) {}
+
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand("copy"); } catch (ignore) {}
+      document.body.removeChild(ta);
+    }
+
+    function buildInfoRow(iconSvg, label, valueHtml) {
       return `
         <div class="info-row">
-          <div class="info-icon">${icon}</div>
-          <div>
+          <div class="info-icon" aria-hidden="true">${iconSvg}</div>
+          <div class="info-body">
             <div class="info-label">${esc(label)}</div>
             <div class="info-val">${valueHtml}</div>
           </div>
@@ -615,11 +981,13 @@
       `;
     }
 
+    let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById("toastEl");
       el.textContent = msg;
       el.classList.remove("hidden");
-      setTimeout(() => el.classList.add("hidden"), 3000);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
     }
 
     function initials(name) {
@@ -634,9 +1002,25 @@
       return String(val || "").replace(/[^\d+]/g, "");
     }
 
+    function isValidEmail(email) {
+      const s = String(email || "").trim();
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+    }
+
     function safeUrl(url) {
-      const s = String(url || "").trim();
-      return /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(s) ? s : "";
+      let s = String(url || "").trim();
+      if (!s) return "";
+      if (/^www\.[a-z0-9-]+(\.[a-z0-9-]+)+/i.test(s)) {
+        s = "https://" + s;
+      }
+      try {
+        const parsed = new URL(s);
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+        if (!parsed.hostname || !parsed.hostname.includes(".")) return "";
+        return parsed.href;
+      } catch (e) {
+        return "";
+      }
     }
 
     function esc(str) {
