@@ -168,12 +168,11 @@
     }
 
     .biz-logo {
-      width: 108px;
-      height: 108px;
+      width: 112px;
+      height: 112px;
       border-radius: 26px;
       border: 4px solid var(--surface);
-      background: var(--surface);
-      object-fit: cover;
+      background: #ffffff;
       box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
       display: flex;
       align-items: center;
@@ -181,6 +180,15 @@
       font-size: 34px;
       font-weight: 800;
       color: var(--primary);
+    }
+
+    img.biz-logo {
+      object-fit: contain;
+      padding: 3px;
+      background: #ffffff;
+    }
+
+    div.biz-logo {
       background-image: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%);
     }
 
@@ -451,6 +459,18 @@
     .state-icon.warn { background: var(--danger-soft); color: var(--danger); }
     .state-icon.load { background: var(--primary-soft); color: var(--primary); }
 
+    .unavail-logo {
+      width: 82px;
+      height: 82px;
+      border-radius: 20px;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 3px;
+      border: 1px solid var(--border);
+      margin: 0 auto;
+      display: block;
+    }
+
     .spinner {
       width: 34px;
       height: 34px;
@@ -535,8 +555,8 @@
       }
 
       .biz-logo {
-        width: 116px;
-        height: 116px;
+        width: 120px;
+        height: 120px;
       }
 
       .details-stack {
@@ -763,14 +783,8 @@
       document.getElementById("profileCard").classList.remove("hidden");
       document.title = `${b.businessName || "Business Profile"} — RGS QR CONNECT`;
 
-      // Avatar / Logo (validated URL only)
-      const avatarWrap = document.getElementById("avatarWrap");
-      const validLogo = safeUrl(b.logoUrl);
-      if (validLogo) {
-        avatarWrap.innerHTML = `<img src="${esc(validLogo)}" alt="${esc(b.businessName)}" class="biz-logo" onerror="this.outerHTML='<div class=\\'biz-logo\\'>${esc(initials(b.businessName))}</div>'" />`;
-      } else {
-        avatarWrap.innerHTML = `<div class="biz-logo">${esc(initials(b.businessName))}</div>`;
-      }
+      // Avatar / Logo (supports Google Drive sharing links + direct image URLs)
+      renderLogoInto(document.getElementById("avatarWrap"), b.logoUrl, b.businessName, "biz-logo", true);
 
       document.getElementById("bizName").textContent = b.businessName || "";
       document.getElementById("bizCategory").textContent = b.category || "Business";
@@ -785,7 +799,7 @@
       const validMobile = cleanPhoneLink(b.mobile);
       const validMobileDigits = digitsOnly(validMobile);
       const waDigits = digitsOnly(b.whatsapp || (validMobileDigits.length >= 7 ? validMobile : ""));
-      const mapHref = safeUrl(b.mapsLink); // NEVER guess or open random map search if mapsLink is not added
+      const mapHref = safeUrl(b.mapsLink); // Never guess a map URL if mapsLink is not provided
       const validEmail = isValidEmail(b.email) ? String(b.email).trim() : "";
 
       // Quick Actions
@@ -853,7 +867,7 @@
         document.getElementById("contactSection").classList.add("hidden");
       }
 
-      // Social Links (strictly validated URLs only)
+      // Social Links
       const soc = b.socialLinks && typeof b.socialLinks === "object" ? b.socialLinks : {};
       const socMeta = {
         website: { label: "Website", icon: "🌐" },
@@ -909,10 +923,8 @@
       document.getElementById("unavailMessage").textContent =
         (biz && biz.message) || "This business QR profile is currently deactivated and unavailable.";
 
-      const validLogo = biz ? safeUrl(biz.logoUrl) : "";
-      if (validLogo) {
-        document.getElementById("unavailLogoWrap").innerHTML =
-          `<img src="${esc(validLogo)}" alt="${esc(name)}" style="width:76px;height:76px;border-radius:18px;object-fit:cover;border:1px solid var(--border);" onerror="this.style.display='none'" />`;
+      if (biz && biz.logoUrl) {
+        renderLogoInto(document.getElementById("unavailLogoWrap"), biz.logoUrl, name, "unavail-logo", false);
       }
     }
 
@@ -923,6 +935,87 @@
       document.getElementById("errorDesc").textContent = desc;
     }
 
+    // =========================================================================
+    // GOOGLE DRIVE & IMAGE LOGO RESOLVER
+    // =========================================================================
+    function extractGoogleDriveId(url) {
+      const s = String(url || "").trim();
+      if (!s) return "";
+      try {
+        const u = new URL(s);
+        const host = u.hostname.toLowerCase();
+        if (host.includes("drive.google.com") || host.includes("docs.google.com")) {
+          const pathMatch = u.pathname.match(/\/(?:file\/)?d\/([a-zA-Z0-9_-]{10,})/);
+          if (pathMatch) return pathMatch[1];
+          const idParam = u.searchParams.get("id");
+          if (idParam && /^[a-zA-Z0-9_-]{10,}$/.test(idParam)) return idParam;
+        }
+        if (host.endsWith("googleusercontent.com")) {
+          const gMatch = u.pathname.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
+          if (gMatch) return gMatch[1];
+        }
+      } catch (e) {}
+      return "";
+    }
+
+    function resolveLogoUrls(rawUrl) {
+      const valid = safeUrl(rawUrl);
+      if (!valid) return [];
+
+      const driveId = extractGoogleDriveId(valid);
+      if (driveId) {
+        return [
+          `https://lh3.googleusercontent.com/d/${driveId}=w800`,
+          `https://drive.google.com/thumbnail?id=${driveId}&sz=w800`,
+          `https://drive.google.com/uc?export=view&id=${driveId}`
+        ];
+      }
+      return [valid];
+    }
+
+    function renderLogoInto(container, rawUrl, bizName, className, showInitialsFallback) {
+      container.innerHTML = "";
+      const urls = resolveLogoUrls(rawUrl);
+      const abbr = initials(bizName);
+
+      if (!urls.length) {
+        if (showInitialsFallback) {
+          const div = document.createElement("div");
+          div.className = className;
+          div.textContent = abbr;
+          container.appendChild(div);
+        }
+        return;
+      }
+
+      const img = document.createElement("img");
+      img.className = className;
+      img.alt = bizName || "Business Logo";
+      img.referrerPolicy = "no-referrer";
+      img.src = urls[0];
+
+      let index = 1;
+      img.addEventListener("error", () => {
+        if (index < urls.length) {
+          img.src = urls[index++];
+          return;
+        }
+        if (showInitialsFallback) {
+          const div = document.createElement("div");
+          div.className = className;
+          div.textContent = abbr;
+          img.replaceWith(div);
+        } else {
+          img.remove();
+        }
+      });
+
+      container.appendChild(img);
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
     function downloadVCard(b) {
       const website = (b.socialLinks && safeUrl(b.socialLinks.website)) || window.location.href;
       const cleanLine = (val) => String(val || "").replace(/[\r\n]+/g, " ").trim();
