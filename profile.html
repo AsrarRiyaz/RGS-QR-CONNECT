@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Profile — RGS QR CONNECT</title>
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --dark: #0f172a;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-soft: #e0f2fe;
+      --whatsapp: #16a34a;
+      --whatsapp-soft: #dcfce7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: linear-gradient(180deg, #e2e8f0 0%, #f8fafc 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px 14px 36px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .hidden { display: none !important; }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .profile-card {
+      background: var(--surface);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+    }
+
+    /* Cover & Avatar */
+    .hero-banner {
+      height: 130px;
+      background: linear-gradient(135deg, #0f172a 0%, #0369a1 60%, #0ea5e9 100%);
+      position: relative;
+    }
+    .hero-top-actions {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      gap: 8px;
+    }
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn:hover { background: rgba(255, 255, 255, 0.28); }
+
+    .avatar-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: -54px;
+      position: relative;
+      z-index: 2;
+    }
+    .biz-logo {
+      width: 108px;
+      height: 108px;
+      border-radius: 24px;
+      border: 4px solid #fff;
+      background: #fff;
+      object-fit: cover;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .header-info {
+      text-align: center;
+      padding: 14px 20px 18px;
+    }
+    .biz-name {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .category-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .owner-line {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Quick Action Buttons */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 0 18px 18px;
+    }
+    .action-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 6px;
+      border-radius: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      transition: transform 0.12s, background 0.15s;
+      cursor: pointer;
+    }
+    .action-tile:hover { transform: translateY(-2px); background: #f1f5f9; }
+    .action-tile.call { background: var(--primary-soft); color: var(--primary); border-color: #bae6fd; }
+    .action-tile.wa { background: var(--whatsapp-soft); color: var(--whatsapp); border-color: #bbf7d0; }
+    .action-icon { font-size: 20px; line-height: 1; }
+
+    .primary-cta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 0 18px 20px;
+    }
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-cta.dark { background: var(--dark); color: #fff; border-color: var(--dark); }
+    .btn-cta.light { background: #fff; color: var(--text); }
+
+    /* Sections */
+    .section {
+      padding: 18px 20px;
+      border-top: 1px solid var(--border);
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .description-text {
+      font-size: 14px;
+      color: #334155;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .info-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .info-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .info-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .info-val { font-size: 13.5px; font-weight: 600; color: var(--text); word-break: break-word; }
+    .info-val a { color: var(--primary); text-decoration: none; }
+
+    /* Social Grid */
+    .social-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+    .social-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .social-chip:hover { background: var(--primary-soft); color: var(--primary); border-color: #bae6fd; }
+
+    /* Status Cards (Loading, Unavailable, Not Found) */
+    .state-card {
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 40px 26px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .state-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 16px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+    }
+    .state-icon.warn { background: var(--danger-soft); color: var(--danger); }
+    .state-icon.load { background: var(--primary-soft); color: var(--primary); }
+
+    .spinner {
+      width: 34px; height: 34px;
+      border: 3px solid #bae6fd;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .footer-brand {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .footer-brand strong { color: var(--dark); }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; z-index: 99; box-shadow: var(--shadow);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- LOADING STATE -->
+    <section id="loadingState" class="state-card">
+      <div class="state-icon load"><div class="spinner"></div></div>
+      <h2 style="font-size:18px; font-weight:700;">Loading Business Profile...</h2>
+      <p style="font-size:13px; color:var(--text-muted); margin-top:6px;">Fetching verified business information</p>
+    </section>
+
+    <!-- UNAVAILABLE / DEACTIVATED STATE -->
+    <section id="unavailableState" class="state-card hidden">
+      <div id="unavailLogoWrap" style="margin-bottom:14px;"></div>
+      <div class="state-icon warn">⏸️</div>
+      <h1 id="unavailBizName" style="font-size:21px; font-weight:800;">Profile Unavailable</h1>
+      <p id="unavailMessage" style="font-size:14px; color:var(--text-muted); margin-top:10px; line-height:1.6;">
+        This business QR profile is currently deactivated and unavailable.
+      </p>
+      <div style="margin-top:18px; font-size:12px; color:var(--text-muted);">
+        Status: <strong style="color:var(--danger); text-transform:uppercase;">Unavailable</strong>
+      </div>
+    </section>
+
+    <!-- NOT FOUND / ERROR STATE -->
+    <section id="errorState" class="state-card hidden">
+      <div class="state-icon warn">🔍</div>
+      <h1 id="errorTitle" style="font-size:20px; font-weight:800;">Business Not Found</h1>
+      <p id="errorDesc" style="font-size:14px; color:var(--text-muted); margin-top:8px;">
+        The QR code or business link you opened is invalid or no longer exists.
+      </p>
+    </section>
+
+    <!-- ACTIVE BUSINESS PROFILE -->
+    <article id="profileCard" class="profile-card hidden">
+      <div class="hero-banner">
+        <div class="hero-top-actions">
+          <button id="topShareBtn" type="button" class="pill-btn">Share ↗</button>
+        </div>
+      </div>
+
+      <div class="avatar-wrap" id="avatarWrap"></div>
+
+      <div class="header-info">
+        <h1 id="bizName" class="biz-name"></h1>
+        <span id="bizCategory" class="category-badge"></span>
+        <div id="bizOwner" class="owner-line"></div>
+      </div>
+
+      <div id="quickActionsGrid" class="quick-actions"></div>
+
+      <div class="primary-cta-row">
+        <button id="saveContactBtn" type="button" class="btn-cta dark">👤 Save Contact</button>
+        <button id="copyLinkBtn" type="button" class="btn-cta light">🔗 Copy Link</button>
+      </div>
+
+      <div id="aboutSection" class="section hidden">
+        <div class="section-title">About Business</div>
+        <p id="bizDescription" class="description-text"></p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Contact & Business Details</div>
+        <div id="contactDetailsList"></div>
+      </div>
+
+      <div id="socialSection" class="section hidden">
+        <div class="section-title">Connect Online</div>
+        <div id="socialLinksGrid" class="social-grid"></div>
+      </div>
+    </article>
+
+    <footer class="footer-brand">
+      Powered by <strong>RGS QR CONNECT</strong>
+    </footer>
+  </main>
+
+  <div id="toastEl" class="toast hidden"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION
+    // =========================================================================
+    const API_URL = "https://script.google.com/macros/s/AKfycbzWmhqGehJTtFXuRY_QvCePrbGThkUXaYPDJKvdr7kuVThvex2WEfg7VJ9CUwN4NOav/exec";
+    let currentBusiness = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const slug = extractSlugFromUrl();
+      if (!slug) {
+        showErrorState("Invalid QR Link", "No business identifier (slug) was found in this URL.");
+        return;
+      }
+      loadBusinessProfile(slug);
+    });
+
+    function extractSlugFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const querySlug = (params.get("slug") || "").trim();
+      if (querySlug) return querySlug;
+
+      // Support pretty path fallback e.g. /p/my-business-slug
+      const pathParts = window.location.pathname.split("/").filter(Boolean);
+      if (pathParts.length >= 2 && pathParts[0].toLowerCase() === "p") {
+        return pathParts[1].trim();
+      }
+      return "";
+    }
+
+    async function loadBusinessProfile(slug) {
+      const params = new URLSearchParams(window.location.search);
+      const source = params.get("src") || "qr";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "getPublicBusiness",
+            data: {
+              slug: slug,
+              recordScan: true,
+              userAgent: navigator.userAgent || "",
+              referrer: document.referrer || "direct",
+              source: source
+            }
+          })
+        });
+
+        const json = await res.json();
+        if (!json.success) {
+          showErrorState("Business Not Found", json.message || "Unable to find this business profile.");
+          return;
+        }
+
+        const biz = json.data;
+        if (!biz || biz.available === false || biz.status !== "active") {
+          showUnavailableState(biz);
+          return;
+        }
+
+        currentBusiness = biz;
+        renderActiveProfile(biz);
+      } catch (err) {
+        showErrorState("Connection Error", "Could not load business profile right now. Please try again.");
+      }
+    }
+
+    function renderActiveProfile(b) {
+      document.getElementById("loadingState").classList.add("hidden");
+      document.getElementById("profileCard").classList.remove("hidden");
+      document.title = `${b.businessName} — RGS QR CONNECT`;
+
+      // Avatar / Logo
+      const avatarWrap = document.getElementById("avatarWrap");
+      if (b.logoUrl) {
+        avatarWrap.innerHTML = `<img src="${esc(b.logoUrl)}" alt="${esc(b.businessName)}" class="biz-logo" onerror="this.outerHTML='<div class=\\'biz-logo\\'>${esc(initials(b.businessName))}</div>'" />`;
+      } else {
+        avatarWrap.innerHTML = `<div class="biz-logo">${esc(initials(b.businessName))}</div>`;
+      }
+
+      document.getElementById("bizName").textContent = b.businessName || "";
+      document.getElementById("bizCategory").textContent = b.category || "Business";
+      document.getElementById("bizOwner").textContent = b.ownerName ? `Managed by ${b.ownerName}` : "";
+
+      // Quick Actions
+      const actions = [];
+      if (b.mobile) {
+        actions.push(`<a class="action-tile call" href="tel:${esc(cleanPhoneLink(b.mobile))}"><span class="action-icon">📞</span><span>Call</span></a>`);
+      }
+      const waNum = digitsOnly(b.whatsapp || b.mobile);
+      if (waNum) {
+        const waMsg = encodeURIComponent(`Hello ${b.businessName}, I found your profile via RGS QR CONNECT.`);
+        actions.push(`<a class="action-tile wa" href="https://wa.me/${waNum}?text=${waMsg}" target="_blank" rel="noopener"><span class="action-icon">💬</span><span>WhatsApp</span></a>`);
+      }
+      const mapHref = safeUrl(b.mapsLink) || (b.address ? `https://maps.google.com/?q=${encodeURIComponent(b.address)}` : "");
+      if (mapHref) {
+        actions.push(`<a class="action-tile" href="${esc(mapHref)}" target="_blank" rel="noopener"><span class="action-icon">📍</span><span>Map</span></a>`);
+      }
+      if (b.email) {
+        actions.push(`<a class="action-tile" href="mailto:${esc(b.email)}"><span class="action-icon">✉️</span><span>Email</span></a>`);
+      }
+
+      const quickGrid = document.getElementById("quickActionsGrid");
+      quickGrid.style.gridTemplateColumns = `repeat(${Math.max(actions.length, 1)}, 1fr)`;
+      quickGrid.innerHTML = actions.join("");
+
+      // About Section
+      if (b.description) {
+        document.getElementById("aboutSection").classList.remove("hidden");
+        document.getElementById("bizDescription").textContent = b.description;
+      }
+
+      // Details List
+      const details = [];
+      if (b.mobile) {
+        details.push(buildInfoRow("📞", "Mobile", `<a href="tel:${esc(cleanPhoneLink(b.mobile))}">${esc(b.mobile)}</a>`));
+      }
+      if (b.whatsapp && b.whatsapp !== b.mobile) {
+        details.push(buildInfoRow("💬", "WhatsApp", `<a href="https://wa.me/${digitsOnly(b.whatsapp)}" target="_blank" rel="noopener">${esc(b.whatsapp)}</a>`));
+      }
+      if (b.email) {
+        details.push(buildInfoRow("✉️", "Email", `<a href="mailto:${esc(b.email)}">${esc(b.email)}</a>`));
+      }
+      if (b.openingHours) {
+        const hrsText = typeof b.openingHours === "object"
+          ? Object.entries(b.openingHours).map(([k, v]) => `${k}: ${v}`).join(" | ")
+          : String(b.openingHours);
+        if (hrsText.trim()) {
+          details.push(buildInfoRow("🕒", "Opening Hours", esc(hrsText)));
+        }
+      }
+      if (b.address) {
+        const addrHtml = mapHref
+          ? `${esc(b.address)}<div style="margin-top:4px;"><a href="${esc(mapHref)}" target="_blank" rel="noopener">Open in Google Maps →</a></div>`
+          : esc(b.address);
+        details.push(buildInfoRow("📍", "Address", addrHtml));
+      }
+      document.getElementById("contactDetailsList").innerHTML = details.join("");
+
+      // Social Links
+      const soc = b.socialLinks && typeof b.socialLinks === "object" ? b.socialLinks : {};
+      const socMeta = {
+        website: { label: "Website", icon: "🌐" },
+        instagram: { label: "Instagram", icon: "📸" },
+        facebook: { label: "Facebook", icon: "📘" },
+        youtube: { label: "YouTube", icon: "▶️" },
+        linkedin: { label: "LinkedIn", icon: "💼" },
+        twitter: { label: "X / Twitter", icon: "𝕏" }
+      };
+
+      const socChips = [];
+      Object.keys(soc).forEach((key) => {
+        const url = safeUrl(soc[key]);
+        if (!url) return;
+        const meta = socMeta[key.toLowerCase()] || { label: key, icon: "🔗" };
+        socChips.push(`<a class="social-chip" href="${esc(url)}" target="_blank" rel="noopener">${meta.icon} ${esc(meta.label)}</a>`);
+      });
+
+      if (socChips.length) {
+        document.getElementById("socialSection").classList.remove("hidden");
+        document.getElementById("socialLinksGrid").innerHTML = socChips.join("");
+      }
+
+      // Bind Share, Copy & Save Contact
+      document.getElementById("saveContactBtn").addEventListener("click", () => downloadVCard(b));
+      document.getElementById("copyLinkBtn").addEventListener("click", () => {
+        navigator.clipboard.writeText(window.location.href);
+        showToast("Profile link copied!");
+      });
+      document.getElementById("topShareBtn").addEventListener("click", async () => {
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: b.businessName,
+              text: `Check out ${b.businessName} on RGS QR CONNECT`,
+              url: window.location.href
+            });
+            return;
+          } catch (ignore) {}
+        }
+        navigator.clipboard.writeText(window.location.href);
+        showToast("Profile link copied!");
+      });
+    }
+
+    function showUnavailableState(biz) {
+      document.getElementById("loadingState").classList.add("hidden");
+      document.getElementById("unavailableState").classList.remove("hidden");
+
+      const name = (biz && biz.businessName) ? biz.businessName : "Business Profile";
+      document.title = `${name} (Unavailable) — RGS QR CONNECT`;
+      document.getElementById("unavailBizName").textContent = name;
+      document.getElementById("unavailMessage").textContent =
+        (biz && biz.message) || "This business QR profile is currently deactivated and unavailable.";
+
+      if (biz && biz.logoUrl) {
+        document.getElementById("unavailLogoWrap").innerHTML =
+          `<img src="${esc(biz.logoUrl)}" alt="${esc(name)}" style="width:72px;height:72px;border-radius:16px;object-fit:cover;border:1px solid var(--border);" onerror="this.style.display='none'" />`;
+      }
+    }
+
+    function showErrorState(title, desc) {
+      document.getElementById("loadingState").classList.add("hidden");
+      document.getElementById("errorState").classList.remove("hidden");
+      document.getElementById("errorTitle").textContent = title;
+      document.getElementById("errorDesc").textContent = desc;
+    }
+
+    function downloadVCard(b) {
+      const website = (b.socialLinks && b.socialLinks.website) ? b.socialLinks.website : window.location.href;
+      const lines = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        `FN:${b.businessName || ""}`,
+        `ORG:${b.businessName || ""}`,
+        b.ownerName ? `TITLE:${b.ownerName}` : "",
+        b.mobile ? `TEL;TYPE=WORK,VOICE:${b.mobile}` : "",
+        b.email ? `EMAIL;TYPE=WORK:${b.email}` : "",
+        b.address ? `ADR;TYPE=WORK:;;${b.address.replace(/[\r\n]+/g, " ")};;;;` : "",
+        `URL:${website}`,
+        `NOTE:RGS QR CONNECT Profile (${window.location.href})`,
+        "END:VCARD"
+      ].filter(Boolean);
+
+      const blob = new Blob([lines.join("\r\n")], { type: "text/vcard;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${b.slug || "business"}.vcf`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Contact card (.vcf) downloaded!");
+    }
+
+    function buildInfoRow(icon, label, valueHtml) {
+      return `
+        <div class="info-row">
+          <div class="info-icon">${icon}</div>
+          <div>
+            <div class="info-label">${esc(label)}</div>
+            <div class="info-val">${valueHtml}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastEl");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 3000);
+    }
+
+    function initials(name) {
+      return String(name || "B").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "B";
+    }
+
+    function digitsOnly(val) {
+      return String(val || "").replace(/\D/g, "");
+    }
+
+    function cleanPhoneLink(val) {
+      return String(val || "").replace(/[^\d+]/g, "");
+    }
+
+    function safeUrl(url) {
+      const s = String(url || "").trim();
+      return /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(s) ? s : "";
+    }
+
+    function esc(str) {
+      return String(str === null || str === undefined ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+  </script>
+</body>
+</html>
