@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>RGS QR CONNECT — Super Admin Panel</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --sidebar: #0f172a;
+      --sidebar-hover: #1e293b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border);
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+      background: var(--surface); color: var(--text); text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-warning { background: var(--warning); color: #fff; border-color: var(--warning); }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--text-muted); }
+    .btn-ghost:hover:not(:disabled) { background: var(--surface-alt); color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+    .form-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+    .form-control {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 14px; color: var(--text); background: #fff; outline: none; transition: border 0.15s;
+    }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12); }
+    .form-control:disabled { background: var(--surface-alt); color: var(--text-muted); }
+    textarea.form-control { min-height: 82px; resize: vertical; }
+
+    .pwd-wrap { position: relative; display: flex; align-items: center; }
+    .pwd-wrap .form-control { padding-right: 64px; }
+    .pwd-toggle {
+      position: absolute; right: 8px; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 600;
+      color: var(--text-muted); cursor: pointer;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase;
+    }
+    .badge-active { background: var(--success-bg); color: var(--success); }
+    .badge-inactive, .badge-blocked { background: var(--danger-bg); color: var(--danger); }
+    .badge-role { background: var(--primary-soft); color: var(--primary); }
+    .badge-neutral { background: #e2e8f0; color: #334155; }
+
+    /* Login View */
+    .login-wrap {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow-lg);
+    }
+    .brand-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 11px; background: var(--primary);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px; flex-shrink: 0;
+    }
+    .api-pill {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 11px;
+      padding: 5px 10px; border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border);
+      margin-bottom: 18px; color: var(--text-muted); max-width: 100%;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; flex-shrink: 0; }
+    .dot.online { background: var(--success); }
+    .dot.offline { background: var(--danger); }
+
+    /* App Layout */
+    .app-shell { display: flex; min-height: 100vh; min-height: 100dvh; }
+    .sidebar {
+      width: 255px; background: var(--sidebar); color: #e2e8f0; display: flex; flex-direction: column;
+      position: fixed; top: 0; bottom: 0; left: 0; z-index: 40; transition: transform 0.2s ease;
+    }
+    .sidebar-header {
+      padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .sidebar-brand { font-weight: 800; font-size: 16px; color: #fff; letter-spacing: 0.3px; }
+    .sidebar-sub { font-size: 11px; color: #94a3b8; }
+    .sidebar-nav { padding: 14px 12px; flex: 1; overflow-y: auto; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      padding: 11px 12px; border-radius: 8px; border: none; background: transparent;
+      color: #cbd5e1; font-size: 14px; font-weight: 500; cursor: pointer; text-align: left;
+      margin-bottom: 4px; transition: background 0.15s, color 0.15s;
+    }
+    .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-item.active { background: var(--primary); color: #fff; font-weight: 600; }
+    .sidebar-footer { padding: 14px 16px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 12px; }
+
+    .main-wrap { flex: 1; margin-left: 255px; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      min-height: 62px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 10px; padding: 10px 24px;
+      position: sticky; top: 0; z-index: 30;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .menu-toggle { display: none; }
+    .page-title { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .content { padding: 24px; max-width: 1400px; width: 100%; margin: 0 auto; }
+
+    /* Cards & Tables */
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 20px; margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 12px; margin-bottom: 16px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+    .stat-value { font-size: 26px; font-weight: 800; color: var(--text); }
+    .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .toolbar .form-control { width: auto; min-width: 160px; }
+    .toolbar .search-input { flex: 1; min-width: 200px; }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted); background: var(--surface-alt); font-weight: 700; }
+    tr:hover td { background: #f8fafc; }
+    .actions-cell { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .biz-thumb {
+      width: 38px; height: 38px; border-radius: 8px; object-fit: cover;
+      background: var(--primary-soft); color: var(--primary); display: inline-flex;
+      align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0;
+    }
+    .flex-row { display: flex; align-items: center; gap: 10px; }
+
+    /* Logo Upload Preview */
+    .logo-upload-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .logo-preview-img {
+      width: 48px; height: 48px; border-radius: 10px; border: 1px solid var(--border);
+      object-fit: cover; background: var(--surface-alt); display: none;
+    }
+
+    /* Charts & Breakdowns */
+    .bar-row { margin-bottom: 10px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .bar-track { height: 8px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+    .svg-chart-wrap { width: 100%; overflow-x: auto; }
+    .empty-state { text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px; }
+
+    /* Modals — FIXED FLEX SCROLLING SO FULL FORMS ARE ALWAYS VISIBLE */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+      overflow: hidden;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 700px;
+      max-height: 92vh;
+      max-height: 92dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal.modal-sm { max-width: 460px; }
+    .modal-header {
+      flex-shrink: 0;
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+    }
+    .modal-title { font-size: 16px; font-weight: 700; }
+    .modal > form {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 18px 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .modal-footer {
+      flex-shrink: 0;
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #fff;
+    }
+
+    /* QR Box */
+    .qr-preview-box {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      padding: 18px; background: var(--surface-alt); border: 1px dashed var(--border); border-radius: 12px;
+      text-align: center;
+    }
+    #qrCodeContainer { padding: 12px; background: #fff; border-radius: 10px; border: 1px solid var(--border); display: inline-block; }
+
+    /* Toast */
+    .toast-container {
+      position: fixed; bottom: 16px; right: 16px; left: 16px; z-index: 100;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      padding: 12px 16px; border-radius: 10px; color: #fff; font-size: 13px; font-weight: 500;
+      box-shadow: var(--shadow-lg); animation: slideIn 0.2s ease; max-width: 360px; width: fit-content;
+    }
+    .toast.success { background: #15803d; }
+    .toast.error { background: #b91c1c; }
+    .toast.info { background: #1e293b; }
+    @keyframes slideIn { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 35; }
+
+    @media (max-width: 960px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.open { display: block; }
+      .main-wrap { margin-left: 0; }
+      .menu-toggle { display: inline-flex; }
+    }
+
+    @media (max-width: 640px) {
+      .grid-4, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .content { padding: 14px; }
+      .card { padding: 15px; }
+      .topbar { padding: 10px 14px; }
+      .page-title { font-size: 15px; }
+
+      /* Prevent iOS Safari zoom & improve mobile tap targets */
+      .form-control { font-size: 16px; padding: 11px 12px; }
+      .btn { min-height: 40px; }
+      .btn-sm { min-height: 34px; }
+
+      .login-wrap { padding: 14px; }
+      .login-card { padding: 22px 18px; border-radius: 14px; }
+      #loginBtn { min-height: 46px; font-size: 15px; }
+
+      .modal-backdrop { padding: 8px; }
+      .modal {
+        max-height: 95vh;
+        max-height: 95dvh;
+        border-radius: 12px;
+      }
+      .modal-header { padding: 13px 16px; }
+      .modal-body { padding: 14px 16px; }
+      .modal-footer { padding: 10px 16px; }
+      .modal-footer .btn { flex: 1; }
+
+      .toolbar .form-control,
+      .toolbar .search-input,
+      .toolbar .btn { width: 100%; min-width: 0; }
+
+      .toast-container { align-items: center; }
+      .toast { width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= LOGIN SCREEN ================= -->
+  <section id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-logo">
+        <div class="brand-icon">RGS</div>
+        <div>
+          <h1 style="font-size:19px; font-weight:800; line-height:1.2;">RGS QR CONNECT</h1>
+          <p style="font-size:12px; color:var(--text-muted);">Super Admin Control Panel</p>
+        </div>
+      </div>
+
+      <div class="api-pill">
+        <span id="apiStatusDot" class="dot"></span>
+        <span id="apiStatusText">Checking backend connection...</span>
+      </div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="loginEmail">Super Admin Email</label>
+          <input class="form-control" type="email" id="loginEmail" required placeholder="admin@yourdomain.com" autocomplete="email" autocapitalize="none" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Password</label>
+          <div class="pwd-wrap">
+            <input class="form-control" type="password" id="loginPassword" required placeholder="Enter your password" autocomplete="current-password" />
+            <button type="button" id="toggleLoginPwd" class="pwd-toggle">Show</button>
+          </div>
+        </div>
+        <button id="loginBtn" type="submit" class="btn btn-primary" style="width:100%; padding:12px; margin-top:6px;">
+          Sign In to Super Admin
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= ADMIN SHELL ================= -->
+  <div id="appShell" class="app-shell hidden">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div>
+          <div class="sidebar-brand">RGS QR CONNECT</div>
+          <div class="sidebar-sub">Super Admin Console</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard">📊 Dashboard</button>
+        <button class="nav-item" data-view="agents">👥 Agents Management</button>
+        <button class="nav-item" data-view="businesses">🏢 All Businesses</button>
+        <button class="nav-item" data-view="analytics">📈 QR Scan Analytics</button>
+        <button class="nav-item" data-view="logs">📝 Activity Logs</button>
+        <button class="nav-item" data-view="settings">⚙️ Settings & Security</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="adminNameDisplay" style="font-weight:700; color:#fff;">Super Admin</div>
+        <div id="adminEmailDisplay" style="color:#94a3b8; font-size:11px; margin-bottom:10px; word-break:break-all;"></div>
+        <button id="logoutBtn" class="btn btn-sm btn-danger" style="width:100%;">Logout</button>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggleBtn" class="btn btn-sm menu-toggle" aria-label="Menu">☰</button>
+          <h2 id="pageTitle" class="page-title">Dashboard</h2>
+        </div>
+        <div class="flex-row">
+          <button id="refreshCurrentBtn" class="btn btn-sm">↻ Refresh</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- VIEW: DASHBOARD -->
+        <section id="view-dashboard" class="view-section">
+          <div class="grid-4" style="margin-bottom:20px;">
+            <div class="stat-card">
+              <div class="stat-label">Total Agents</div>
+              <div id="dashTotalAgents" class="stat-value">0</div>
+              <div id="dashAgentsSub" class="stat-sub">0 active · 0 blocked</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Total Businesses</div>
+              <div id="dashTotalBusinesses" class="stat-value">0</div>
+              <div id="dashBusinessesSub" class="stat-sub">0 active · 0 inactive</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Lifetime QR Scans</div>
+              <div id="dashTotalScans" class="stat-value">0</div>
+              <div id="dashScansToday" class="stat-sub">0 scans today</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">30-Day Scans</div>
+              <div id="dashScans30" class="stat-value">0</div>
+              <div id="dashScans7" class="stat-sub">0 in last 7 days</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">14-Day QR Scan Trend</div>
+              </div>
+              <div id="dashTrendChart" class="svg-chart-wrap"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Device Breakdown</div>
+              </div>
+              <div id="dashDeviceBreakdown"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div class="card-title">Top Businesses by Scans</div></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Business</th><th>Agent</th><th>Status</th><th>Scans</th></tr></thead>
+                  <tbody id="dashTopBusinesses"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">Top Agents Performance</div></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Agent</th><th>Businesses</th><th>Active</th><th>Total Scans</th></tr></thead>
+                  <tbody id="dashTopAgents"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Recent Platform Activity</div></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+                <tbody id="dashRecentLogs"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: AGENTS -->
+        <section id="view-agents" class="view-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Agent Accounts</div>
+                <div style="font-size:12px; color:var(--text-muted);">Create, edit, block, activate, and manage agents</div>
+              </div>
+              <button id="openCreateAgentBtn" class="btn btn-primary">+ Create Agent</button>
+            </div>
+
+            <div class="toolbar">
+              <input id="agentSearchInput" class="form-control search-input" type="text" placeholder="Search by Agent ID, name, email, phone..." />
+              <select id="agentStatusFilter" class="form-control">
+                <option value="">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="blocked">Blocked</option>
+              </select>
+              <button id="agentFilterBtn" class="btn">Filter</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Agent ID</th>
+                    <th>Name</th>
+                    <th>Email & Phone</th>
+                    <th>Businesses</th>
+                    <th>Total Scans</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="agentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: BUSINESSES -->
+        <section id="view-businesses" class="view-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">All Business QR Profiles</div>
+                <div style="font-size:12px; color:var(--text-muted);">Manage all registered businesses, QR statuses, and permanent slugs</div>
+              </div>
+              <button id="openCreateBizBtn" class="btn btn-primary">+ Register Business</button>
+            </div>
+
+            <div class="toolbar">
+              <input id="bizSearchInput" class="form-control search-input" type="text" placeholder="Search business name, slug, ID, owner, mobile..." />
+              <select id="bizAgentFilter" class="form-control">
+                <option value="">All Agents</option>
+              </select>
+              <select id="bizStatusFilter" class="form-control">
+                <option value="">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+              <button id="bizFilterBtn" class="btn">Filter</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Business</th>
+                    <th>ID / Slug</th>
+                    <th>Agent</th>
+                    <th>Category</th>
+                    <th>Contact</th>
+                    <th>Scans</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="businessesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: ANALYTICS -->
+        <section id="view-analytics" class="view-section hidden">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Platform QR Scan Analytics</div></div>
+            <div class="toolbar">
+              <select id="anaAgentFilter" class="form-control"><option value="">All Agents</option></select>
+              <select id="anaBizFilter" class="form-control"><option value="">All Businesses</option></select>
+              <input id="anaStartDate" class="form-control" type="date" title="Start Date" />
+              <input id="anaEndDate" class="form-control" type="date" title="End Date" />
+              <select id="anaDaysFilter" class="form-control">
+                <option value="14">Trend: 14 Days</option>
+                <option value="30" selected>Trend: 30 Days</option>
+                <option value="90">Trend: 90 Days</option>
+              </select>
+              <button id="anaApplyBtn" class="btn btn-primary">Apply Filters</button>
+            </div>
+
+            <div class="grid-4" style="margin-bottom:18px;">
+              <div class="stat-card"><div class="stat-label">Filtered Scans</div><div id="anaTotalScans" class="stat-value">0</div></div>
+              <div class="stat-card"><div class="stat-label">Today</div><div id="anaToday" class="stat-value">0</div></div>
+              <div class="stat-card"><div class="stat-label">Last 7 Days</div><div id="ana7" class="stat-value">0</div></div>
+              <div class="stat-card"><div class="stat-label">Last 30 Days</div><div id="ana30" class="stat-value">0</div></div>
+            </div>
+
+            <div class="card" style="margin-bottom:18px;">
+              <div class="card-title" style="margin-bottom:12px;">Daily Scan Trend</div>
+              <div id="anaTrendChart" class="svg-chart-wrap"></div>
+            </div>
+
+            <div class="grid-3" style="margin-bottom:18px;">
+              <div class="card"><div class="card-title" style="margin-bottom:10px;">Devices</div><div id="anaDevices"></div></div>
+              <div class="card"><div class="card-title" style="margin-bottom:10px;">Operating Systems</div><div id="anaOS"></div></div>
+              <div class="card"><div class="card-title" style="margin-bottom:10px;">Browsers</div><div id="anaBrowsers"></div></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-title" style="margin-bottom:10px;">Business-Wise Scans</div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Business</th><th>Agent</th><th>Status</th><th>Range Scans</th><th>Lifetime</th></tr></thead>
+                    <tbody id="anaBizTable"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title" style="margin-bottom:10px;">Agent-Wise Scans</div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Agent</th><th>Businesses</th><th>Active</th><th>Range Scans</th></tr></thead>
+                    <tbody id="anaAgentTable"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: LOGS -->
+        <section id="view-logs" class="view-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">System Activity Logs</div>
+            </div>
+            <div class="toolbar">
+              <select id="logRoleFilter" class="form-control">
+                <option value="">All Roles</option>
+                <option value="SUPER_ADMIN">SUPER_ADMIN</option>
+                <option value="AGENT">AGENT</option>
+                <option value="SYSTEM">SYSTEM</option>
+              </select>
+              <input id="logActionFilter" class="form-control search-input" type="text" placeholder="Filter by action (e.g. AGENT_CREATED, LOGIN)..." />
+              <button id="logFilterBtn" class="btn">Filter</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Timestamp</th><th>Actor</th><th>Role</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+                <tbody id="logsTableBody"></tbody>
+              </table>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px;">
+              <div id="logsPaginationInfo" style="font-size:12px; color:var(--text-muted);"></div>
+              <div class="flex-row">
+                <button id="logsPrevBtn" class="btn btn-sm">← Prev</button>
+                <button id="logsNextBtn" class="btn btn-sm">Next →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SETTINGS -->
+        <section id="view-settings" class="view-section hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div class="card-title">Platform Settings</div></div>
+              <form id="settingsForm">
+                <div class="form-group">
+                  <label class="form-label">Platform Name</label>
+                  <input id="setPlatformName" class="form-control" type="text" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Public Frontend Base URL (Vercel URL for QR Links)</label>
+                  <input id="setPublicBaseUrl" class="form-control" type="url" placeholder="https://your-app.vercel.app" required />
+                </div>
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label">Session Expiry (Hours)</label>
+                    <input id="setSessionHours" class="form-control" type="number" min="1" max="720" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Max Businesses / Agent</label>
+                    <input id="setMaxBiz" class="form-control" type="number" min="1" max="10000" required />
+                  </div>
+                </div>
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label">Allow Agents to Delete Businesses</label>
+                    <select id="setAllowDelete" class="form-control">
+                      <option value="true">Allowed (true)</option>
+                      <option value="false">Disabled (false)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Analytics Timezone</label>
+                    <input id="setTimezone" class="form-control" type="text" placeholder="Asia/Kolkata" required />
+                  </div>
+                </div>
+                <button id="saveSettingsBtn" type="submit" class="btn btn-primary">Save Settings</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><div class="card-title">Super Admin Security (Change Password)</div></div>
+              <form id="changePasswordForm">
+                <div class="form-group">
+                  <label class="form-label">Current Password</label>
+                  <input id="pwdCurrent" class="form-control" type="password" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">New Password (min 8 chars)</label>
+                  <input id="pwdNew" class="form-control" type="password" minlength="8" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Confirm New Password</label>
+                  <input id="pwdConfirm" class="form-control" type="password" minlength="8" required />
+                </div>
+                <div class="form-group">
+                  <label style="font-size:12px; display:flex; align-items:center; gap:8px; cursor:pointer;">
+                    <input id="pwdRevokeOthers" type="checkbox" checked />
+                    Revoke all other active sessions
+                  </label>
+                </div>
+                <button id="savePwdBtn" type="submit" class="btn btn-warning">Update Password</button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CREATE / EDIT AGENT ================= -->
+  <div id="agentModal" class="modal-backdrop hidden">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div id="agentModalTitle" class="modal-title">Create Agent</div>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeModal('agentModal')">✕</button>
+      </div>
+      <form id="agentForm">
+        <div class="modal-body" id="agentModalBody">
+          <input type="hidden" id="agentFormId" />
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input id="agentFormName" class="form-control" type="text" required minlength="2" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address *</label>
+            <input id="agentFormEmail" class="form-control" type="email" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number *</label>
+            <input id="agentFormPhone" class="form-control" type="tel" required placeholder="+919876543210" />
+          </div>
+          <div class="form-group">
+            <label id="agentFormPwdLabel" class="form-label">Password *</label>
+            <input id="agentFormPwd" class="form-control" type="password" placeholder="Min 6 characters" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select id="agentFormStatus" class="form-control">
+              <option value="active">Active</option>
+              <option value="blocked">Blocked</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('agentModal')">Cancel</button>
+          <button id="agentFormSubmitBtn" type="submit" class="btn btn-primary">Save Agent</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: DELETE AGENT ================= -->
+  <div id="deleteAgentModal" class="modal-backdrop hidden">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div class="modal-title">Delete Agent Account</div>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeModal('deleteAgentModal')">✕</button>
+      </div>
+      <form id="deleteAgentForm">
+        <div class="modal-body">
+          <input type="hidden" id="delAgentId" />
+          <p id="delAgentSummary" style="font-size:13px; margin-bottom:14px;"></p>
+          <div class="form-group">
+            <label class="form-label">What should happen to this agent's businesses?</label>
+            <select id="delAgentAction" class="form-control">
+              <option value="admin">Keep businesses & transfer to Super Admin</option>
+              <option value="reassign">Reassign businesses to another Agent</option>
+              <option value="delete">Permanently delete agent's businesses</option>
+            </select>
+          </div>
+          <div id="delReassignWrap" class="form-group hidden">
+            <label class="form-label">Select Target Agent</label>
+            <select id="delReassignSelect" class="form-control"></select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('deleteAgentModal')">Cancel</button>
+          <button id="delAgentConfirmBtn" type="submit" class="btn btn-danger">Confirm Delete</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CREATE / EDIT BUSINESS ================= -->
+  <div id="bizModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <div id="bizModalTitle" class="modal-title">Register Business</div>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeModal('bizModal')">✕</button>
+      </div>
+      <form id="bizForm">
+        <div class="modal-body" id="bizModalBody">
+          <input type="hidden" id="bizFormId" />
+          <div id="bizSlugInfoWrap" class="form-group hidden">
+            <label class="form-label">Permanent URL Slug (Immutable)</label>
+            <input id="bizFormSlug" class="form-control" type="text" disabled />
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Assign Owner (Agent / Admin)</label>
+              <select id="bizFormAgentId" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">QR Profile Status</label>
+              <select id="bizFormStatus" class="form-control">
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Business Name *</label>
+              <input id="bizFormName" class="form-control" type="text" required minlength="2" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Owner Name *</label>
+              <input id="bizFormOwner" class="form-control" type="text" required minlength="2" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Category *</label>
+              <input id="bizFormCategory" class="form-control" type="text" required placeholder="Restaurant, Salon, Clinic, Retail..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Opening Hours</label>
+              <input id="bizFormHours" class="form-control" type="text" placeholder="Mon-Sat: 9:00 AM - 9:00 PM" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Business Logo (Paste Image URL OR Upload File)</label>
+            <input id="bizFormLogo" class="form-control" type="text" placeholder="https://example.com/logo.png" />
+            <div class="logo-upload-row">
+              <input id="bizLogoFileInput" type="file" accept="image/*" style="font-size:12px; max-width:100%;" />
+              <img id="bizLogoPreview" class="logo-preview-img" alt="Logo preview" />
+              <button type="button" id="clearLogoBtn" class="btn btn-sm hidden">Clear Logo</button>
+            </div>
+            <div class="form-hint">Uploaded images are automatically resized & compressed to fit safely.</div>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="form-label">Mobile Number *</label>
+              <input id="bizFormMobile" class="form-control" type="tel" required placeholder="+919876543210" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">WhatsApp Number</label>
+              <input id="bizFormWhatsapp" class="form-control" type="tel" placeholder="+919876543210" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Business Email</label>
+              <input id="bizFormEmail" class="form-control" type="email" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Full Address</label>
+            <input id="bizFormAddress" class="form-control" type="text" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Google Maps Link</label>
+            <input id="bizFormMaps" class="form-control" type="url" placeholder="https://maps.google.com/..." />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Business Description</label>
+            <textarea id="bizFormDesc" class="form-control" placeholder="Short overview of services/products..."></textarea>
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:6px;">
+            <div class="form-label" style="margin-bottom:10px; color:var(--primary);">Social & Web Links (Optional)</div>
+            <div class="grid-2">
+              <div class="form-group"><label class="form-label">Website</label><input id="bizSocWebsite" class="form-control" type="url" placeholder="https://..." /></div>
+              <div class="form-group"><label class="form-label">Instagram</label><input id="bizSocInstagram" class="form-control" type="url" placeholder="https://instagram.com/..." /></div>
+              <div class="form-group"><label class="form-label">Facebook</label><input id="bizSocFacebook" class="form-control" type="url" placeholder="https://facebook.com/..." /></div>
+              <div class="form-group"><label class="form-label">YouTube</label><input id="bizSocYoutube" class="form-control" type="url" placeholder="https://youtube.com/..." /></div>
+              <div class="form-group"><label class="form-label">LinkedIn</label><input id="bizSocLinkedin" class="form-control" type="url" placeholder="https://linkedin.com/..." /></div>
+              <div class="form-group"><label class="form-label">X / Twitter</label><input id="bizSocTwitter" class="form-control" type="url" placeholder="https://x.com/..." /></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('bizModal')">Cancel</button>
+          <button id="bizFormSubmitBtn" type="submit" class="btn btn-primary">Save Business</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: QR CODE & PUBLIC URL ================= -->
+  <div id="qrModal" class="modal-backdrop hidden">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div id="qrModalTitle" class="modal-title">QR Code Profile</div>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeModal('qrModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="qr-preview-box">
+          <div id="qrCodeContainer"></div>
+          <div id="qrBizStatusBadge"></div>
+          <div style="width:100%; text-align:left;">
+            <label class="form-label">Permanent Public QR URL</label>
+            <div class="flex-row">
+              <input id="qrPublicUrlInput" class="form-control" type="text" readonly />
+              <button type="button" id="copyQrUrlBtn" class="btn btn-sm btn-primary">Copy</button>
+            </div>
+          </div>
+          <a id="openPublicPreviewBtn" href="#" target="_blank" rel="noopener" class="btn btn-sm">↗ Open Public Profile</a>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('qrModal')">Close</button>
+        <button type="button" id="downloadQrBtn" class="btn btn-primary">Download QR PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: DETAILS / ANALYTICS ================= -->
+  <div id="detailModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <div id="detailModalTitle" class="modal-title">Details</div>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeModal('detailModal')">✕</button>
+      </div>
+      <div id="detailModalBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('detailModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION & STATE
+    // =========================================================================
+    const API_URL = "https://script.google.com/macros/s/AKfycbzWmhqGehJTtFXuRY_QvCePrbGThkUXaYPDJKvdr7kuVThvex2WEfg7VJ9CUwN4NOav/exec";
+    const TOKEN_KEY = "rgs_qr_superadmin_token";
+
+    const state = {
+      token: localStorage.getItem(TOKEN_KEY) || "",
+      user: null,
+      currentView: "dashboard",
+      agentsCache: [],
+      businessesCache: [],
+      settingsCache: {},
+      logsOffset: 0,
+      logsLimit: 50,
+      logsTotal: 0
+    };
+
+    // =========================================================================
+    // API CLIENT
+    // =========================================================================
+    async function apiPost(action, data = {}) {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: action,
+          token: state.token || "",
+          data: data
+        })
+      });
+
+      const json = await response.json();
+      if (!json.success) {
+        if (
+          json.statusCode === 401 ||
+          json.code === "SESSION_EXPIRED" ||
+          json.code === "SESSION_REVOKED" ||
+          json.code === "UNAUTHORIZED" ||
+          json.code === "ACCOUNT_INACTIVE" ||
+          json.code === "ACCOUNT_NOT_FOUND"
+        ) {
+          handleSessionExpired(json.message);
+        }
+        throw new Error(json.message || "Request failed");
+      }
+      return json;
+    }
+
+    async function checkBackendHealth() {
+      const dot = document.getElementById("apiStatusDot");
+      const text = document.getElementById("apiStatusText");
+      try {
+        const res = await fetch(`${API_URL}?action=health`);
+        const json = await res.json();
+        if (json.success) {
+          dot.className = "dot online";
+          text.textContent = `Connected: ${json.data.platform} v${json.data.version}`;
+        } else {
+          throw new Error("API offline");
+        }
+      } catch (err) {
+        dot.className = "dot offline";
+        text.textContent = "Backend unreachable. Check Web App deployment.";
+      }
+    }
+
+    // =========================================================================
+    // INITIALIZATION & AUTHENTICATION
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", async () => {
+      bindEvents();
+      checkBackendHealth();
+
+      if (state.token) {
+        try {
+          const res = await apiPost("verifySession");
+          if (res.data && res.data.user && res.data.user.role === "SUPER_ADMIN") {
+            enterAdminApp(res.data.user);
+            return;
+          }
+          clearAuth();
+        } catch (err) {
+          clearAuth();
+        }
+      }
+      showLoginView();
+    });
+
+    function showLoginView() {
+      document.getElementById("loginView").classList.remove("hidden");
+      document.getElementById("appShell").classList.add("hidden");
+    }
+
+    async function enterAdminApp(user) {
+      state.user = user;
+      document.getElementById("adminNameDisplay").textContent = user.name || "Super Admin";
+      document.getElementById("adminEmailDisplay").textContent = user.email || "";
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+
+      await preloadSharedDropdownData();
+      switchView("dashboard");
+    }
+
+    function clearAuth() {
+      state.token = "";
+      state.user = null;
+      localStorage.removeItem(TOKEN_KEY);
+    }
+
+    function handleSessionExpired(msg) {
+      clearAuth();
+      showLoginView();
+      showToast(msg || "Session expired. Please log in again.", "error");
+    }
+
+    async function preloadSharedDropdownData() {
+      try {
+        const [agRes, setRes] = await Promise.all([
+          apiPost("getAgents", {}),
+          apiPost("getSettings", {})
+        ]);
+        state.agentsCache = agRes.data.agents || [];
+        state.settingsCache = setRes.data.settings || {};
+      } catch (ignore) {}
+    }
+
+    // =========================================================================
+    // EVENT BINDINGS
+    // =========================================================================
+    function bindEvents() {
+      document.getElementById("toggleLoginPwd").addEventListener("click", () => {
+        const inp = document.getElementById("loginPassword");
+        const btn = document.getElementById("toggleLoginPwd");
+        const show = inp.type === "password";
+        inp.type = show ? "text" : "password";
+        btn.textContent = show ? "Hide" : "Show";
+      });
+
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("loginBtn");
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value;
+
+        setLoading(btn, true, "Signing in...");
+        try {
+          const res = await apiPost("superAdminLogin", { email, password });
+          state.token = res.data.token;
+          localStorage.setItem(TOKEN_KEY, state.token);
+          showToast("Welcome back, " + res.data.user.name, "success");
+          document.getElementById("loginPassword").value = "";
+          await enterAdminApp(res.data.user);
+        } catch (err) {
+          showToast(err.message, "error");
+        } finally {
+          setLoading(btn, false, "Sign In to Super Admin");
+        }
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        try { await apiPost("logout"); } catch (ignore) {}
+        clearAuth();
+        showLoginView();
+        showToast("Logged out successfully.", "info");
+      });
+
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          switchView(btn.dataset.view);
+          closeMobileSidebar();
+        });
+      });
+
+      document.getElementById("menuToggleBtn").addEventListener("click", () => {
+        document.getElementById("sidebar").classList.toggle("open");
+        document.getElementById("sidebarBackdrop").classList.toggle("open");
+      });
+      document.getElementById("sidebarBackdrop").addEventListener("click", closeMobileSidebar);
+
+      document.getElementById("refreshCurrentBtn").addEventListener("click", () => {
+        loadCurrentView();
+      });
+
+      document.getElementById("openCreateAgentBtn").addEventListener("click", () => openAgentModal());
+      document.getElementById("agentFilterBtn").addEventListener("click", loadAgents);
+      document.getElementById("agentSearchInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") loadAgents();
+      });
+      document.getElementById("agentForm").addEventListener("submit", submitAgentForm);
+
+      document.getElementById("delAgentAction").addEventListener("change", (e) => {
+        document.getElementById("delReassignWrap").classList.toggle("hidden", e.target.value !== "reassign");
+      });
+      document.getElementById("deleteAgentForm").addEventListener("submit", submitDeleteAgent);
+
+      document.getElementById("openCreateBizBtn").addEventListener("click", () => openBizModal());
+      document.getElementById("bizFilterBtn").addEventListener("click", loadBusinesses);
+      document.getElementById("bizSearchInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") loadBusinesses();
+      });
+      document.getElementById("bizForm").addEventListener("submit", submitBizForm);
+      document.getElementById("bizFormLogo").addEventListener("input", updateLogoPreviewFromInput);
+      document.getElementById("bizLogoFileInput").addEventListener("change", handleLogoFileUpload);
+      document.getElementById("clearLogoBtn").addEventListener("click", () => {
+        document.getElementById("bizFormLogo").value = "";
+        document.getElementById("bizLogoFileInput").value = "";
+        updateLogoPreviewFromInput();
+      });
+
+      document.getElementById("anaApplyBtn").addEventListener("click", loadAnalytics);
+
+      document.getElementById("logFilterBtn").addEventListener("click", () => {
+        state.logsOffset = 0;
+        loadLogs();
+      });
+      document.getElementById("logsPrevBtn").addEventListener("click", () => {
+        state.logsOffset = Math.max(0, state.logsOffset - state.logsLimit);
+        loadLogs();
+      });
+      document.getElementById("logsNextBtn").addEventListener("click", () => {
+        if (state.logsOffset + state.logsLimit < state.logsTotal) {
+          state.logsOffset += state.logsLimit;
+          loadLogs();
+        }
+      });
+
+      document.getElementById("settingsForm").addEventListener("submit", submitSettingsForm);
+      document.getElementById("changePasswordForm").addEventListener("submit", submitChangePasswordForm);
+
+      document.getElementById("copyQrUrlBtn").addEventListener("click", () => {
+        const input = document.getElementById("qrPublicUrlInput");
+        navigator.clipboard.writeText(input.value);
+        showToast("Public QR URL copied!", "success");
+      });
+      document.getElementById("downloadQrBtn").addEventListener("click", downloadQrImage);
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("sidebarBackdrop").classList.remove("open");
+    }
+
+    function switchView(viewName) {
+      state.currentView = viewName;
+      document.querySelectorAll(".nav-item").forEach((el) => {
+        el.classList.toggle("active", el.dataset.view === viewName);
+      });
+      document.querySelectorAll(".view-section").forEach((sec) => {
+        sec.classList.toggle("hidden", sec.id !== `view-${viewName}`);
+      });
+
+      const titles = {
+        dashboard: "Dashboard Overview",
+        agents: "Agents Management",
+        businesses: "All Businesses",
+        analytics: "QR Scan Analytics",
+        logs: "Activity Logs",
+        settings: "Settings & Security"
+      };
+      document.getElementById("pageTitle").textContent = titles[viewName] || "Super Admin";
+      loadCurrentView();
+    }
+
+    function loadCurrentView() {
+      switch (state.currentView) {
+        case "dashboard": return loadDashboard();
+        case "agents": return loadAgents();
+        case "businesses": return loadBusinesses();
+        case "analytics": return loadAnalytics();
+        case "logs": return loadLogs();
+        case "settings": return loadSettings();
+      }
+    }
+
+    // =========================================================================
+    // VIEW: DASHBOARD
+    // =========================================================================
+    async function loadDashboard() {
+      try {
+        const res = await apiPost("getAdminDashboard");
+        const d = res.data;
+        const s = d.summary;
+
+        document.getElementById("dashTotalAgents").textContent = s.totalAgents;
+        document.getElementById("dashAgentsSub").textContent = `${s.activeAgents} active · ${s.blockedAgents} blocked`;
+        document.getElementById("dashTotalBusinesses").textContent = s.totalBusinesses;
+        document.getElementById("dashBusinessesSub").textContent = `${s.activeBusinesses} active · ${s.inactiveBusinesses} inactive`;
+        document.getElementById("dashTotalScans").textContent = s.totalScans;
+        document.getElementById("dashScansToday").textContent = `${s.scansToday} scans today`;
+        document.getElementById("dashScans30").textContent = s.scansLast30Days;
+        document.getElementById("dashScans7").textContent = `${s.scansLast7Days} in last 7 days`;
+
+        renderTrendChart("dashTrendChart", d.dailyScanTrend || []);
+        renderBreakdownBars("dashDeviceBreakdown", d.deviceBreakdown || {});
+
+        document.getElementById("dashTopBusinesses").innerHTML = (d.topBusinesses || []).length
+          ? d.topBusinesses.map((b) => `
+              <tr>
+                <td><strong>${esc(b.businessName)}</strong><div style="font-size:11px; color:var(--text-muted)">${esc(b.slug)}</div></td>
+                <td>${esc(b.agentName)}</td>
+                <td>${statusBadge(b.status)}</td>
+                <td><strong>${b.totalScans}</strong></td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="4" class="empty-state">No businesses yet.</td></tr>`;
+
+        document.getElementById("dashTopAgents").innerHTML = (d.topAgents || []).length
+          ? d.topAgents.map((a) => `
+              <tr>
+                <td><strong>${esc(a.agentName)}</strong><div style="font-size:11px; color:var(--text-muted)">${esc(a.agentId)}</div></td>
+                <td>${a.totalBusinesses}</td>
+                <td>${a.activeBusinesses}</td>
+                <td><strong>${a.totalScans}</strong></td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="4" class="empty-state">No agent data yet.</td></tr>`;
+
+        document.getElementById("dashRecentLogs").innerHTML = (d.recentActivity || []).length
+          ? d.recentActivity.map((l) => `
+              <tr>
+                <td style="white-space:nowrap; font-size:12px;">${formatDateTime(l.timestamp)}</td>
+                <td>${esc(l.actorName)} <span class="badge badge-role">${esc(l.actorRole)}</span></td>
+                <td><strong>${esc(l.action)}</strong></td>
+                <td>${esc(l.targetId || "-")}</td>
+                <td>${esc(l.details)}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="5" class="empty-state">No recent activity.</td></tr>`;
+      } catch (err) {
+        showToast("Dashboard load failed: " + err.message, "error");
+      }
+    }
+
+    // =========================================================================
+    // VIEW: AGENTS MANAGEMENT
+    // =========================================================================
+    async function loadAgents() {
+      const search = document.getElementById("agentSearchInput").value.trim();
+      const status = document.getElementById("agentStatusFilter").value;
+
+      try {
+        const res = await apiPost("getAgents", { search, status });
+        const agents = res.data.agents || [];
+        if (!search && !status) state.agentsCache = agents;
+
+        const tbody = document.getElementById("agentsTableBody");
+        if (!agents.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No agents found.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = agents.map((a) => `
+          <tr>
+            <td><strong>${esc(a.agentId)}</strong></td>
+            <td><strong>${esc(a.name)}</strong><div style="font-size:11px;color:var(--text-muted)">Joined ${formatDate(a.createdAt)}</div></td>
+            <td><div>${esc(a.email)}</div><div style="font-size:12px;color:var(--text-muted)">${esc(a.phone)}</div></td>
+            <td><strong>${a.totalBusinesses}</strong> <span style="font-size:11px;color:var(--text-muted)">(${a.activeBusinesses} active)</span></td>
+            <td><strong>${a.totalScans}</strong></td>
+            <td>${statusBadge(a.status)}</td>
+            <td>
+              <div class="actions-cell">
+                <button class="btn btn-sm" onclick="viewAgentDetails('${esc(a.agentId)}')">Details</button>
+                <button class="btn btn-sm" onclick="openAgentModal('${esc(a.agentId)}')">Edit</button>
+                ${a.status === "active"
+                  ? `<button class="btn btn-sm btn-warning" onclick="toggleAgentStatus('${esc(a.agentId)}', 'blockAgent')">Block</button>`
+                  : `<button class="btn btn-sm btn-success" onclick="toggleAgentStatus('${esc(a.agentId)}', 'activateAgent')">Activate</button>`
+                }
+                <button class="btn btn-sm btn-danger" onclick="openDeleteAgentModal('${esc(a.agentId)}', '${esc(a.name)}', ${a.totalBusinesses})">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        showToast("Failed to load agents: " + err.message, "error");
+      }
+    }
+
+    function openAgentModal(agentId = "") {
+      const isEdit = Boolean(agentId);
+      document.getElementById("agentModalTitle").textContent = isEdit ? `Edit Agent (${agentId})` : "Create New Agent";
+      document.getElementById("agentFormId").value = agentId;
+      document.getElementById("agentFormPwdLabel").textContent = isEdit ? "New Password (leave blank to keep current)" : "Password *";
+      document.getElementById("agentFormPwd").required = !isEdit;
+      document.getElementById("agentFormPwd").value = "";
+
+      if (isEdit) {
+        const ag = state.agentsCache.find((x) => x.agentId === agentId);
+        if (ag) {
+          document.getElementById("agentFormName").value = ag.name;
+          document.getElementById("agentFormEmail").value = ag.email;
+          document.getElementById("agentFormPhone").value = ag.phone;
+          document.getElementById("agentFormStatus").value = ag.status;
+        }
+      } else {
+        document.getElementById("agentForm").reset();
+        document.getElementById("agentFormId").value = "";
+        document.getElementById("agentFormStatus").value = "active";
+      }
+      openModal("agentModal");
+      document.getElementById("agentModalBody").scrollTop = 0;
+    }
+
+    async function submitAgentForm(e) {
+      e.preventDefault();
+      const btn = document.getElementById("agentFormSubmitBtn");
+      const agentId = document.getElementById("agentFormId").value.trim();
+      const payload = {
+        name: document.getElementById("agentFormName").value.trim(),
+        email: document.getElementById("agentFormEmail").value.trim(),
+        phone: document.getElementById("agentFormPhone").value.trim(),
+        status: document.getElementById("agentFormStatus").value
+      };
+      const pwd = document.getElementById("agentFormPwd").value;
+      if (pwd) payload.password = pwd;
+
+      setLoading(btn, true, "Saving...");
+      try {
+        if (agentId) {
+          payload.agentId = agentId;
+          await apiPost("updateAgent", payload);
+          showToast("Agent updated successfully.", "success");
+        } else {
+          await apiPost("createAgent", payload);
+          showToast("Agent created successfully.", "success");
+        }
+        closeModal("agentModal");
+        await preloadSharedDropdownData();
+        await loadAgents();
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        setLoading(btn, false, "Save Agent");
+      }
+    }
+
+    async function toggleAgentStatus(agentId, action) {
+      try {
+        await apiPost(action, { agentId });
+        showToast(action === "blockAgent" ? "Agent blocked & sessions revoked." : "Agent activated.", "success");
+        await preloadSharedDropdownData();
+        await loadAgents();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    function openDeleteAgentModal(agentId, name, bizCount) {
+      document.getElementById("delAgentId").value = agentId;
+      document.getElementById("delAgentSummary").innerHTML =
+        `Delete agent <strong>${esc(name)}</strong> (<code>${esc(agentId)}</code>)? This agent currently owns <strong>${bizCount}</strong> business(es).`;
+      document.getElementById("delAgentAction").value = "admin";
+      document.getElementById("delReassignWrap").classList.add("hidden");
+
+      const sel = document.getElementById("delReassignSelect");
+      const others = state.agentsCache.filter((a) => a.agentId !== agentId);
+      sel.innerHTML = others.length
+        ? others.map((a) => `<option value="${esc(a.agentId)}">${esc(a.name)} (${esc(a.agentId)})</option>`).join("")
+        : `<option value="">No other agents available</option>`;
+      openModal("deleteAgentModal");
+    }
+
+    async function submitDeleteAgent(e) {
+      e.preventDefault();
+      const btn = document.getElementById("delAgentConfirmBtn");
+      const agentId = document.getElementById("delAgentId").value;
+      const mode = document.getElementById("delAgentAction").value;
+      const payload = { agentId };
+
+      if (mode === "delete") {
+        payload.deleteBusinesses = true;
+      } else if (mode === "reassign") {
+        const target = document.getElementById("delReassignSelect").value;
+        if (!target) {
+          showToast("Please select a target agent.", "error");
+          return;
+        }
+        payload.reassignToAgentId = target;
+      }
+
+      setLoading(btn, true, "Deleting...");
+      try {
+        await apiPost("deleteAgent", payload);
+        showToast("Agent deleted successfully.", "success");
+        closeModal("deleteAgentModal");
+        await preloadSharedDropdownData();
+        await loadAgents();
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        setLoading(btn, false, "Confirm Delete");
+      }
+    }
+
+    async function viewAgentDetails(agentId) {
+      try {
+        const res = await apiPost("getAgentById", { agentId });
+        const { agent, businesses } = res.data;
+        document.getElementById("detailModalTitle").textContent = `Agent: ${agent.name} (${agent.agentId})`;
+        document.getElementById("detailModalBody").innerHTML = `
+          <div class="grid-3" style="margin-bottom:16px;">
+            <div class="stat-card"><div class="stat-label">Businesses</div><div class="stat-value">${agent.totalBusinesses}</div></div>
+            <div class="stat-card"><div class="stat-label">Active QR</div><div class="stat-value">${agent.activeBusinesses}</div></div>
+            <div class="stat-card"><div class="stat-label">Total Scans</div><div class="stat-value">${agent.totalScans}</div></div>
+          </div>
+          <p style="font-size:13px; margin-bottom:14px;">
+            <strong>Email:</strong> ${esc(agent.email)} &nbsp;|&nbsp;
+            <strong>Phone:</strong> ${esc(agent.phone)} &nbsp;|&nbsp;
+            <strong>Status:</strong> ${statusBadge(agent.status)}<br/>
+            <strong>Last Login:</strong> ${agent.lastLoginAt ? formatDateTime(agent.lastLoginAt) : "Never"}
+          </p>
+          <div class="card-title" style="margin-bottom:8px;">Registered Businesses</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Business</th><th>Slug</th><th>Category</th><th>Scans</th><th>Status</th></tr></thead>
+              <tbody>
+                ${businesses.length ? businesses.map((b) => `
+                  <tr>
+                    <td><strong>${esc(b.businessName)}</strong></td>
+                    <td><code>${esc(b.slug)}</code></td>
+                    <td>${esc(b.category)}</td>
+                    <td>${b.totalScans}</td>
+                    <td>${statusBadge(b.status)}</td>
+                  </tr>
+                `).join("") : `<tr><td colspan="5" class="empty-state">No businesses registered by this agent.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        `;
+        openModal("detailModal");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    // =========================================================================
+    // VIEW: BUSINESSES MANAGEMENT
+    // =========================================================================
+    async function loadBusinesses() {
+      populateAgentDropdown("bizAgentFilter", "All Agents");
+      const search = document.getElementById("bizSearchInput").value.trim();
+      const agentId = document.getElementById("bizAgentFilter").value;
+      const status = document.getElementById("bizStatusFilter").value;
+
+      try {
+        const res = await apiPost("getAllBusinesses", { search, agentId, status });
+        const list = res.data.businesses || [];
+        if (!search && !agentId && !status) state.businessesCache = list;
+
+        const tbody = document.getElementById("businessesTableBody");
+        if (!list.length) {
+          tbody.innerHTML = `<tr><td colspan="8" class="empty-state">No businesses found.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = list.map((b) => {
+          const thumb = b.logoUrl
+            ? `<img src="${esc(b.logoUrl)}" class="biz-thumb" alt="logo" onerror="this.style.display='none'" />`
+            : `<div class="biz-thumb">${esc((b.businessName || "B").slice(0, 2).toUpperCase())}</div>`;
+
+          const url = getPublicProfileUrl(b.slug, b.qrUrl);
+
+          return `
+            <tr>
+              <td>
+                <div class="flex-row">
+                  ${thumb}
+                  <div>
+                    <strong>${esc(b.businessName)}</strong>
+                    <div style="font-size:11px; color:var(--text-muted)">Owner: ${esc(b.ownerName)}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <strong>${esc(b.businessId)}</strong>
+                <div style="font-size:11px;"><a href="${esc(url)}" target="_blank" style="color:var(--primary)">/${esc(b.slug)}</a></div>
+              </td>
+              <td>${esc(b.agentName || b.agentId)}<div style="font-size:11px; color:var(--text-muted)">${esc(b.agentId)}</div></td>
+              <td>${esc(b.category)}</td>
+              <td><div>${esc(b.mobile)}</div><div style="font-size:11px; color:var(--text-muted)">${esc(b.email || "-")}</div></td>
+              <td><strong>${b.totalScans}</strong></td>
+              <td>${statusBadge(b.status)}</td>
+              <td>
+                <div class="actions-cell">
+                  <button class="btn btn-sm btn-primary" onclick="openQrModal('${esc(b.businessId)}')">QR</button>
+                  <button class="btn btn-sm" onclick="viewBusinessAnalytics('${esc(b.businessId)}')">Stats</button>
+                  <button class="btn btn-sm" onclick="openBizModal('${esc(b.businessId)}')">Edit</button>
+                  ${b.status === "active"
+                    ? `<button class="btn btn-sm btn-warning" onclick="toggleBusinessStatus('${esc(b.businessId)}', 'deactivateBusiness')">Deactivate</button>`
+                    : `<button class="btn btn-sm btn-success" onclick="toggleBusinessStatus('${esc(b.businessId)}', 'activateBusiness')">Activate</button>`
+                  }
+                  <button class="btn btn-sm btn-danger" onclick="deleteBusiness('${esc(b.businessId)}', '${esc(b.businessName)}')">Delete</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      } catch (err) {
+        showToast("Failed to load businesses: " + err.message, "error");
+      }
+    }
+
+    function openBizModal(businessId = "") {
+      const isEdit = Boolean(businessId);
+      document.getElementById("bizModalTitle").textContent = isEdit ? `Edit Business (${businessId})` : "Register New Business";
+      document.getElementById("bizFormId").value = businessId;
+      document.getElementById("bizSlugInfoWrap").classList.toggle("hidden", !isEdit);
+      document.getElementById("bizLogoFileInput").value = "";
+
+      const ownerSelect = document.getElementById("bizFormAgentId");
+      let opts = `<option value="${esc(state.user.userId)}">Super Admin (${esc(state.user.name)})</option>`;
+      opts += state.agentsCache.map((a) => `<option value="${esc(a.agentId)}">${esc(a.name)} (${esc(a.agentId)})</option>`).join("");
+      ownerSelect.innerHTML = opts;
+
+      if (isEdit) {
+        const b = state.businessesCache.find((x) => x.businessId === businessId);
+        if (b) {
+          document.getElementById("bizFormSlug").value = b.slug;
+          ownerSelect.value = b.agentId;
+          document.getElementById("bizFormStatus").value = b.status;
+          document.getElementById("bizFormName").value = b.businessName;
+          document.getElementById("bizFormOwner").value = b.ownerName;
+          document.getElementById("bizFormCategory").value = b.category;
+          document.getElementById("bizFormLogo").value = b.logoUrl || "";
+          document.getElementById("bizFormMobile").value = b.mobile;
+          document.getElementById("bizFormWhatsapp").value = b.whatsapp || "";
+          document.getElementById("bizFormEmail").value = b.email || "";
+          document.getElementById("bizFormAddress").value = b.address || "";
+          document.getElementById("bizFormMaps").value = b.mapsLink || "";
+          document.getElementById("bizFormHours").value = typeof b.openingHours === "object" ? JSON.stringify(b.openingHours) : (b.openingHours || "");
+          document.getElementById("bizFormDesc").value = b.description || "";
+          const soc = b.socialLinks || {};
+          document.getElementById("bizSocWebsite").value = soc.website || "";
+          document.getElementById("bizSocInstagram").value = soc.instagram || "";
+          document.getElementById("bizSocFacebook").value = soc.facebook || "";
+          document.getElementById("bizSocYoutube").value = soc.youtube || "";
+          document.getElementById("bizSocLinkedin").value = soc.linkedin || "";
+          document.getElementById("bizSocTwitter").value = soc.twitter || "";
+        }
+      } else {
+        document.getElementById("bizForm").reset();
+        document.getElementById("bizFormId").value = "";
+        document.getElementById("bizFormStatus").value = "active";
+        ownerSelect.value = state.user.userId;
+      }
+
+      updateLogoPreviewFromInput();
+      openModal("bizModal");
+      document.getElementById("bizModalBody").scrollTop = 0;
+    }
+
+    async function submitBizForm(e) {
+      e.preventDefault();
+      const btn = document.getElementById("bizFormSubmitBtn");
+      const businessId = document.getElementById("bizFormId").value.trim();
+
+      const socialLinks = {};
+      [
+        ["website", "bizSocWebsite"],
+        ["instagram", "bizSocInstagram"],
+        ["facebook", "bizSocFacebook"],
+        ["youtube", "bizSocYoutube"],
+        ["linkedin", "bizSocLinkedin"],
+        ["twitter", "bizSocTwitter"]
+      ].forEach(([key, id]) => {
+        const v = document.getElementById(id).value.trim();
+        if (v) socialLinks[key] = v;
+      });
+
+      const selectedOwner = document.getElementById("bizFormAgentId").value;
+      const payload = {
+        businessName: document.getElementById("bizFormName").value.trim(),
+        ownerName: document.getElementById("bizFormOwner").value.trim(),
+        category: document.getElementById("bizFormCategory").value.trim(),
+        logoUrl: document.getElementById("bizFormLogo").value.trim(),
+        mobile: document.getElementById("bizFormMobile").value.trim(),
+        whatsapp: document.getElementById("bizFormWhatsapp").value.trim(),
+        email: document.getElementById("bizFormEmail").value.trim(),
+        address: document.getElementById("bizFormAddress").value.trim(),
+        mapsLink: document.getElementById("bizFormMaps").value.trim(),
+        openingHours: document.getElementById("bizFormHours").value.trim(),
+        description: document.getElementById("bizFormDesc").value.trim(),
+        status: document.getElementById("bizFormStatus").value,
+        socialLinks
+      };
+
+      if (selectedOwner && selectedOwner !== state.user.userId) {
+        payload.agentId = selectedOwner;
+      } else if (businessId) {
+        payload.agentId = selectedOwner;
+      }
+
+      setLoading(btn, true, "Saving...");
+      try {
+        if (businessId) {
+          payload.businessId = businessId;
+          await apiPost("updateBusiness", payload);
+          showToast("Business updated successfully.", "success");
+        } else {
+          await apiPost("createBusiness", payload);
+          showToast("Business registered successfully.", "success");
+        }
+        closeModal("bizModal");
+        await loadBusinesses();
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        setLoading(btn, false, "Save Business");
+      }
+    }
+
+    async function toggleBusinessStatus(businessId, action) {
+      try {
+        await apiPost(action, { businessId });
+        showToast(action === "activateBusiness" ? "Business QR profile activated." : "Business QR profile deactivated.", "success");
+        await loadBusinesses();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function deleteBusiness(businessId, name) {
+      if (!confirm(`Permanently delete business "${name}" (${businessId})?`)) return;
+      try {
+        await apiPost("deleteBusiness", { businessId });
+        showToast("Business deleted.", "success");
+        await loadBusinesses();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    // Logo Preview & Compression
+    function updateLogoPreviewFromInput() {
+      const val = document.getElementById("bizFormLogo").value.trim();
+      const img = document.getElementById("bizLogoPreview");
+      const clearBtn = document.getElementById("clearLogoBtn");
+      if (val) {
+        img.src = val;
+        img.style.display = "block";
+        clearBtn.classList.remove("hidden");
+      } else {
+        img.src = "";
+        img.style.display = "none";
+        clearBtn.classList.add("hidden");
+      }
+    }
+
+    function handleLogoFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        showToast("Please select a valid image file.", "error");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const maxDim = 220;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          let dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+          if (dataUrl.length > 42000) dataUrl = canvas.toDataURL("image/jpeg", 0.55);
+          if (dataUrl.length > 44000) {
+            showToast("Image too large. Use a smaller image or paste a URL.", "error");
+            return;
+          }
+          document.getElementById("bizFormLogo").value = dataUrl;
+          updateLogoPreviewFromInput();
+          showToast("Logo attached & optimized!", "success");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function getPublicProfileUrl(slug, serverQrUrl) {
+      let base = "";
+      const configuredBase = state.settingsCache.publicBaseUrl || "";
+      if (configuredBase && /^https?:\/\//i.test(configuredBase) && !configuredBase.includes("rgs-qr-connect.vercel.app")) {
+        base = configuredBase;
+      } else if (serverQrUrl && /^https?:\/\//i.test(serverQrUrl) && !serverQrUrl.includes("rgs-qr-connect.vercel.app")) {
+        try { base = new URL(serverQrUrl).origin; } catch (ignore) {}
+      }
+      if (!base && window.location.origin && /^https?:\/\//i.test(window.location.origin)) {
+        base = window.location.origin;
+      }
+      return `${base.replace(/\/+$/, "")}/profile.html?slug=${encodeURIComponent(slug)}`;
+    }
+
+    function openQrModal(businessId) {
+      const b = state.businessesCache.find((x) => x.businessId === businessId);
+      if (!b) return;
+
+      const qrUrl = getPublicProfileUrl(b.slug, b.qrUrl);
+
+      document.getElementById("qrModalTitle").textContent = `QR Profile — ${b.businessName}`;
+      document.getElementById("qrPublicUrlInput").value = qrUrl;
+      document.getElementById("openPublicPreviewBtn").href = qrUrl;
+      document.getElementById("qrBizStatusBadge").innerHTML = statusBadge(b.status);
+
+      const container = document.getElementById("qrCodeContainer");
+      container.innerHTML = "";
+      if (typeof QRCode !== "undefined") {
+        new QRCode(container, {
+          text: qrUrl,
+          width: 210,
+          height: 210,
+          colorDark: "#0f172a",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      } else {
+        container.textContent = "QR library failed to load.";
+      }
+      openModal("qrModal");
+    }
+
+    function downloadQrImage() {
+      const canvas = document.querySelector("#qrCodeContainer canvas");
+      const img = document.querySelector("#qrCodeContainer img");
+      const url = canvas ? canvas.toDataURL("image/png") : (img ? img.src : "");
+      if (!url) {
+        showToast("QR image not ready.", "error");
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "rgs-qr-profile.png";
+      a.click();
+    }
+
+    async function viewBusinessAnalytics(businessId) {
+      try {
+        const res = await apiPost("getBusinessAnalytics", { businessId, days: 30 });
+        const d = res.data;
+        const s = d.summary;
+
+        document.getElementById("detailModalTitle").textContent = `Analytics: ${d.business.businessName}`;
+        document.getElementById("detailModalBody").innerHTML = `
+          <div class="grid-4" style="margin-bottom:16px;">
+            <div class="stat-card"><div class="stat-label">Total Scans</div><div class="stat-value">${s.totalScans}</div></div>
+            <div class="stat-card"><div class="stat-label">Today</div><div class="stat-value">${s.scansToday}</div></div>
+            <div class="stat-card"><div class="stat-label">7 Days</div><div class="stat-value">${s.scansLast7Days}</div></div>
+            <div class="stat-card"><div class="stat-label">30 Days</div><div class="stat-value">${s.scansLast30Days}</div></div>
+          </div>
+          <div class="card" style="margin-bottom:14px;">
+            <div class="card-title" style="margin-bottom:10px;">30-Day Daily Trend</div>
+            <div id="modalBizTrend"></div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div class="card-title" style="margin-bottom:8px;">Devices</div><div id="modalBizDevices"></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:8px;">Browsers</div><div id="modalBizBrowsers"></div></div>
+          </div>
+        `;
+        renderTrendChart("modalBizTrend", d.dailyTrend || []);
+        renderBreakdownBars("modalBizDevices", d.deviceBreakdown || {});
+        renderBreakdownBars("modalBizBrowsers", d.browserBreakdown || {});
+        openModal("detailModal");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    // =========================================================================
+    // VIEW: PLATFORM ANALYTICS
+    // =========================================================================
+    async function loadAnalytics() {
+      populateAgentDropdown("anaAgentFilter", "All Agents");
+      if (!state.businessesCache.length) {
+        try {
+          const bRes = await apiPost("getAllBusinesses", {});
+          state.businessesCache = bRes.data.businesses || [];
+        } catch (ignore) {}
+      }
+      populateBusinessDropdown("anaBizFilter", "All Businesses");
+
+      const payload = {
+        agentId: document.getElementById("anaAgentFilter").value,
+        businessId: document.getElementById("anaBizFilter").value,
+        startDate: document.getElementById("anaStartDate").value,
+        endDate: document.getElementById("anaEndDate").value,
+        days: parseInt(document.getElementById("anaDaysFilter").value, 10) || 30
+      };
+
+      try {
+        const res = await apiPost("getAdminAnalytics", payload);
+        const d = res.data;
+
+        document.getElementById("anaTotalScans").textContent = d.totalFilteredScans;
+        document.getElementById("anaToday").textContent = d.scansToday;
+        document.getElementById("ana7").textContent = d.scansLast7Days;
+        document.getElementById("ana30").textContent = d.scansLast30Days;
+
+        renderTrendChart("anaTrendChart", d.dailyTrend || []);
+        renderBreakdownBars("anaDevices", d.deviceBreakdown || {});
+        renderBreakdownBars("anaOS", d.osBreakdown || {});
+        renderBreakdownBars("anaBrowsers", d.browserBreakdown || {});
+
+        document.getElementById("anaBizTable").innerHTML = (d.businessWiseStats || []).length
+          ? d.businessWiseStats.map((b) => `
+              <tr>
+                <td><strong>${esc(b.businessName)}</strong><div style="font-size:11px;color:var(--text-muted)">${esc(b.slug)}</div></td>
+                <td>${esc(b.agentName)}</td>
+                <td>${statusBadge(b.status)}</td>
+                <td><strong>${b.scansInRange}</strong></td>
+                <td>${b.lifetimeScans}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="5" class="empty-state">No records.</td></tr>`;
+
+        document.getElementById("anaAgentTable").innerHTML = (d.agentWiseStats || []).length
+          ? d.agentWiseStats.map((a) => `
+              <tr>
+                <td><strong>${esc(a.agentName)}</strong><div style="font-size:11px;color:var(--text-muted)">${esc(a.agentId)}</div></td>
+                <td>${a.totalBusinesses}</td>
+                <td>${a.activeBusinesses}</td>
+                <td><strong>${a.scansInRange}</strong></td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="4" class="empty-state">No records.</td></tr>`;
+      } catch (err) {
+        showToast("Analytics load failed: " + err.message, "error");
+      }
+    }
+
+    // =========================================================================
+    // VIEW: ACTIVITY LOGS
+    // =========================================================================
+    async function loadLogs() {
+      const actorRole = document.getElementById("logRoleFilter").value;
+      const logAction = document.getElementById("logActionFilter").value.trim();
+
+      try {
+        const res = await apiPost("getActivityLogs", {
+          limit: state.logsLimit,
+          offset: state.logsOffset,
+          actorRole,
+          logAction
+        });
+        const d = res.data;
+        state.logsTotal = d.total;
+
+        const tbody = document.getElementById("logsTableBody");
+        tbody.innerHTML = d.logs.length
+          ? d.logs.map((l) => `
+              <tr>
+                <td style="white-space:nowrap; font-size:12px;">${formatDateTime(l.timestamp)}</td>
+                <td><strong>${esc(l.actorName)}</strong><div style="font-size:11px;color:var(--text-muted)">${esc(l.actorId)}</div></td>
+                <td><span class="badge badge-role">${esc(l.actorRole)}</span></td>
+                <td><strong>${esc(l.action)}</strong></td>
+                <td>${esc(l.targetType)} ${esc(l.targetId)}</td>
+                <td>${esc(l.details)}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="6" class="empty-state">No logs found.</td></tr>`;
+
+        const start = d.total === 0 ? 0 : state.logsOffset + 1;
+        const end = Math.min(state.logsOffset + state.logsLimit, d.total);
+        document.getElementById("logsPaginationInfo").textContent = `Showing ${start}–${end} of ${d.total} logs`;
+        document.getElementById("logsPrevBtn").disabled = state.logsOffset === 0;
+        document.getElementById("logsNextBtn").disabled = state.logsOffset + state.logsLimit >= d.total;
+      } catch (err) {
+        showToast("Failed to load logs: " + err.message, "error");
+      }
+    }
+
+    // =========================================================================
+    // VIEW: SETTINGS & SECURITY
+    // =========================================================================
+    async function loadSettings() {
+      try {
+        const res = await apiPost("getSettings");
+        const s = res.data.settings || {};
+        state.settingsCache = s;
+
+        document.getElementById("setPlatformName").value = s.platformName || "RGS QR CONNECT";
+        document.getElementById("setPublicBaseUrl").value = s.publicBaseUrl || "";
+        document.getElementById("setSessionHours").value = s.sessionExpiryHours || 24;
+        document.getElementById("setMaxBiz").value = s.maxBusinessesPerAgent || 250;
+        document.getElementById("setAllowDelete").value = String(s.allowAgentSelfDeleteBusiness || "true");
+        document.getElementById("setTimezone").value = s.defaultTimezone || "Asia/Kolkata";
+      } catch (err) {
+        showToast("Failed to load settings: " + err.message, "error");
+      }
+    }
+
+    async function submitSettingsForm(e) {
+      e.preventDefault();
+      const btn = document.getElementById("saveSettingsBtn");
+      setLoading(btn, true, "Saving...");
+      try {
+        const res = await apiPost("updateSettings", {
+          platformName: document.getElementById("setPlatformName").value.trim(),
+          publicBaseUrl: document.getElementById("setPublicBaseUrl").value.trim(),
+          sessionExpiryHours: document.getElementById("setSessionHours").value,
+          maxBusinessesPerAgent: document.getElementById("setMaxBiz").value,
+          allowAgentSelfDeleteBusiness: document.getElementById("setAllowDelete").value,
+          defaultTimezone: document.getElementById("setTimezone").value.trim()
+        });
+        state.settingsCache = res.data;
+        showToast("Platform settings updated.", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        setLoading(btn, false, "Save Settings");
+      }
+    }
+
+    async function submitChangePasswordForm(e) {
+      e.preventDefault();
+      const currentPassword = document.getElementById("pwdCurrent").value;
+      const newPassword = document.getElementById("pwdNew").value;
+      const confirm = document.getElementById("pwdConfirm").value;
+      const revokeOtherSessions = document.getElementById("pwdRevokeOthers").checked;
+
+      if (newPassword !== confirm) {
+        showToast("New passwords do not match.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("savePwdBtn");
+      setLoading(btn, true, "Updating...");
+      try {
+        await apiPost("changePassword", { currentPassword, newPassword, revokeOtherSessions });
+        document.getElementById("changePasswordForm").reset();
+        showToast("Super Admin password updated successfully.", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        setLoading(btn, false, "Update Password");
+      }
+    }
+
+    // =========================================================================
+    // CHART & UI HELPERS
+    // =========================================================================
+    function renderTrendChart(containerId, series) {
+      const el = document.getElementById(containerId);
+      if (!series || !series.length) {
+        el.innerHTML = `<div class="empty-state">No scan data available.</div>`;
+        return;
+      }
+
+      const w = Math.max(520, series.length * 24);
+      const h = 190;
+      const padL = 36, padR = 16, padT = 16, padB = 34;
+      const maxVal = Math.max(1, ...series.map((p) => p.count));
+      const innerW = w - padL - padR;
+      const innerH = h - padT - padB;
+      const barW = Math.max(6, Math.floor((innerW / series.length) * 0.62));
+
+      let bars = "";
+      let labels = "";
+      series.forEach((p, idx) => {
+        const x = padL + (idx * (innerW / series.length)) + ((innerW / series.length - barW) / 2);
+        const bh = Math.round((p.count / maxVal) * innerH);
+        const y = padT + innerH - bh;
+        bars += `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="3" fill="#4f46e5"><title>${p.date}: ${p.count} scans</title></rect>`;
+        if (series.length <= 15 || idx % Math.ceil(series.length / 8) === 0 || idx === series.length - 1) {
+          labels += `<text x="${x + barW / 2}" y="${h - 10}" font-size="10" fill="#64748b" text-anchor="middle">${p.date.slice(5)}</text>`;
+        }
+      });
+
+      el.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:190px; display:block;">
+          <line x1="${padL}" y1="${padT + innerH}" x2="${w - padR}" y2="${padT + innerH}" stroke="#cbd5e1" />
+          <text x="${padL - 6}" y="${padT + 8}" font-size="10" fill="#64748b" text-anchor="end">${maxVal}</text>
+          <text x="${padL - 6}" y="${padT + innerH}" font-size="10" fill="#64748b" text-anchor="end">0</text>
+          ${bars}
+          ${labels}
+        </svg>
+      `;
+    }
+
+    function renderBreakdownBars(containerId, mapObj) {
+      const el = document.getElementById(containerId);
+      const entries = Object.entries(mapObj || {}).sort((a, b) => b[1] - a[1]);
+      if (!entries.length) {
+        el.innerHTML = `<div class="empty-state">No scan telemetry yet.</div>`;
+        return;
+      }
+      const total = entries.reduce((sum, item) => sum + item[1], 0) || 1;
+      el.innerHTML = entries.map(([label, count]) => {
+        const pct = Math.round((count / total) * 100);
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${esc(label)}</span><strong>${count} (${pct}%)</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function populateAgentDropdown(selectId, defaultLabel) {
+      const sel = document.getElementById(selectId);
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">${defaultLabel}</option>` +
+        state.agentsCache.map((a) => `<option value="${esc(a.agentId)}">${esc(a.name)} (${esc(a.agentId)})</option>`).join("");
+      if (prev) sel.value = prev;
+    }
+
+    function populateBusinessDropdown(selectId, defaultLabel) {
+      const sel = document.getElementById(selectId);
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">${defaultLabel}</option>` +
+        state.businessesCache.map((b) => `<option value="${esc(b.businessId)}">${esc(b.businessName)} (${esc(b.slug)})</option>`).join("");
+      if (prev) sel.value = prev;
+    }
+
+    function statusBadge(status) {
+      const s = String(status || "").toLowerCase();
+      if (s === "active") return `<span class="badge badge-active">Active</span>`;
+      if (s === "blocked") return `<span class="badge badge-blocked">Blocked</span>`;
+      return `<span class="badge badge-inactive">${esc(status || "Inactive")}</span>`;
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function setLoading(btn, isLoading, loadingText) {
+      if (isLoading) {
+        btn.dataset.origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = loadingText;
+      } else {
+        btn.disabled = false;
+        btn.textContent = btn.dataset.origText || loadingText;
+      }
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    function esc(str) {
+      return String(str === null || str === undefined ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "-";
+      const d = new Date(iso);
+      return isNaN(d) ? iso : d.toLocaleDateString();
+    }
+
+    function formatDateTime(iso) {
+      if (!iso) return "-";
+      const d = new Date(iso);
+      return isNaN(d) ? iso : d.toLocaleString();
+    }
+  </script>
+</body>
+</html>
