@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>RGS QR CONNECT — Agent Portal</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --sidebar: #0f172a;
+      --sidebar-hover: #1e293b;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-soft: #e0f2fe;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 15px; border-radius: 8px; border: 1px solid var(--border);
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+      background: var(--surface); color: var(--text); text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-warning { background: var(--warning); color: #fff; border-color: var(--warning); }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--text-muted); }
+    .btn-ghost:hover:not(:disabled) { background: var(--surface-alt); color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+    .form-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+    .form-control {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 14px; color: var(--text); background: #fff; outline: none; transition: border 0.15s;
+    }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14); }
+    .form-control:disabled { background: var(--surface-alt); color: var(--text-muted); }
+    textarea.form-control { min-height: 82px; resize: vertical; }
+
+    .pwd-wrap { position: relative; display: flex; align-items: center; }
+    .pwd-wrap .form-control { padding-right: 64px; }
+    .pwd-toggle {
+      position: absolute; right: 8px; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 600;
+      color: var(--text-muted); cursor: pointer;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase;
+    }
+    .badge-active { background: var(--success-bg); color: var(--success); }
+    .badge-inactive { background: var(--danger-bg); color: var(--danger); }
+    .badge-role { background: var(--primary-soft); color: var(--primary); }
+
+    /* Login View (Mobile-first responsive) */
+    .login-wrap {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow-lg);
+    }
+    .brand-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 11px; background: var(--primary);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px; flex-shrink: 0;
+    }
+    .api-pill {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 11px;
+      padding: 5px 10px; border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border);
+      margin-bottom: 18px; color: var(--text-muted); max-width: 100%;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; flex-shrink: 0; }
+    .dot.online { background: var(--success); }
+    .dot.offline { background: var(--danger); }
+
+    /* Layout */
+    .app-shell { display: flex; min-height: 100vh; min-height: 100dvh; }
+    .sidebar {
+      width: 255px; background: var(--sidebar); color: #e2e8f0; display: flex; flex-direction: column;
+      position: fixed; top: 0; bottom: 0; left: 0; z-index: 40; transition: transform 0.2s ease;
+    }
+    .sidebar-header { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .sidebar-brand { font-weight: 800; font-size: 16px; color: #fff; }
+    .sidebar-sub { font-size: 11px; color: #94a3b8; }
+    .sidebar-nav { padding: 14px 12px; flex: 1; overflow-y: auto; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      padding: 11px 12px; border-radius: 8px; border: none; background: transparent;
+      color: #cbd5e1; font-size: 14px; font-weight: 500; cursor: pointer; text-align: left;
+      margin-bottom: 4px; transition: background 0.15s, color 0.15s;
+    }
+    .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-item.active { background: var(--primary); color: #fff; font-weight: 600; }
+    .sidebar-footer { padding: 14px 16px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 12px; }
+
+    .main-wrap { flex: 1; margin-left: 255px; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      min-height: 62px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 10px; padding: 10px 24px;
+      position: sticky; top: 0; z-index: 30;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .menu-toggle { display: none; }
+    .page-title { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .content { padding: 24px; max-width: 1360px; width: 100%; margin: 0 auto; }
+
+    /* Cards & Tables */
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 20px; margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 12px; margin-bottom: 16px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+    .stat-value { font-size: 26px; font-weight: 800; color: var(--text); }
+    .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .toolbar .form-control { width: auto; min-width: 160px; }
+    .toolbar .search-input { flex: 1; min-width: 200px; }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted); background: var(--surface-alt); font-weight: 700; }
+    tr:hover td { background: #f8fafc; }
+    .actions-cell { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .biz-thumb {
+      width: 38px; height: 38px; border-radius: 8px; object-fit: cover;
+      background: var(--primary-soft); color: var(--primary); display: inline-flex;
+      align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0;
+    }
+    .flex-row { display: flex; align-items: center; gap: 10px; }
+
+    /* Charts & Breakdowns */
+    .bar-row { margin-bottom: 10px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .bar-track { height: 8px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+    .svg-chart-wrap { width: 100%; overflow-x: auto; }
+    .empty-state { text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px; }
+
+    /* Logo Upload Preview */
+    .logo-upload-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .logo-preview-img {
+      width: 48px; height: 48px; border-radius: 10px; border: 1px solid var(--border);
+      object-fit: cover; background: var(--surface-alt); display: none;
+    }
+
+    /* Modals — FIXED FLEX SCROLLING SO FULL FORM IS ALWAYS VISIBLE */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+      overflow: hidden;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 700px;
+      max-height: 92vh;
+      max-height: 92dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal.modal-sm { max-width: 480px; }
+    .modal-header {
+      flex-shrink: 0;
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+    }
+    .modal-title { font-size: 16px; font-weight: 700; }
+    .modal > form {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 18px 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .modal-footer {
+      flex-shrink: 0;
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #fff;
+    }
+
+    /* QR Share Box */
+    .qr-preview-box {
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      padding: 18px; background: var(--surface-alt); border: 1px dashed var(--border); border-radius: 12px;
+      text-align: center;
+    }
+    #qrCodeContainer {
+      padding: 12px; background: #fff; border-radius: 12px; border: 1px solid var(--border);
+      display: inline-block; max-width: 100%;
+    }
+    .share-actions {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed; bottom: 16px; right: 16px; left: 16px; z-index: 100;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      padding: 12px 16px; border-radius: 10px; color: #fff; font-size: 13px; font-weight: 500;
+      box-shadow: var(--shadow-lg); animation: slideIn 0.2s ease; max-width: 360px; width: fit-content;
+    }
+    .toast.success { background: #15803d; }
+    .toast.error { background: #b91c1c; }
+    .toast.info { background: #1e293b; }
+    @keyframes slideIn { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 35; }
+
+    /* Tablet & Mobile Responsive Rules */
+    @media (max-width: 960px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.open { display: block; }
+      .main-wrap { margin-left: 0; }
+      .menu-toggle { display: inline-flex; }
+    }
+
+    @media (max-width: 640px) {
+      .grid-4, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .content { padding: 14px; }
+      .card { padding: 15px; }
+      .topbar { padding: 10px 14px; }
+      .page-title { font-size: 15px; }
+
+      /* Prevent iOS Safari zoom on input focus & improve touch targets */
+      .form-control { font-size: 16px; padding: 11px 12px; }
+      .btn { min-height: 40px; }
+      .btn-sm { min-height: 34px; }
+
+      /* Mobile Login Optimization */
+      .login-wrap { padding: 14px; align-items: center; }
+      .login-card { padding: 22px 18px; border-radius: 14px; }
+      #loginBtn { min-height: 46px; font-size: 15px; }
+
+      /* Mobile Full-Height Modal Sheet */
+      .modal-backdrop { padding: 8px; }
+      .modal {
+        max-height: 95vh;
+        max-height: 95dvh;
+        border-radius: 12px;
+      }
+      .modal-header { padding: 13px 16px; }
+      .modal-body { padding: 14px 16px; }
+      .modal-footer { padding: 10px 16px; }
+      .modal-footer .btn { flex: 1; }
+
+      .toolbar .form-control,
+      .toolbar .search-input,
+      .toolbar .btn { width: 100%; min-width: 0; }
+
+      .toast-container { align-items: center; }
+      .toast { width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= LOGIN VIEW ================= -->
+  <section id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-logo">
+        <div class="brand-icon">RGS</div>
+        <div>
+          <h1 style="font-size:19px; font-weight:800; line-height:1.2;">RGS QR CONNECT</h1>
+          <p style="font-size:12px; color:var(--text-muted);">Agent Business Portal</p>
+        </div>
+      </div>
+
+      <div class="api-pill">
+        <span id="apiStatusDot" class="dot"></span>
+        <span id="apiStatusText">Checking backend connection...</span>
+      </div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="loginIdentifier">Agent Email or Agent ID</label>
+          <input class="form-control" type="text" id="loginIdentifier" required placeholder="agent@email.com or AGT-1001" autocomplete="username" autocapitalize="none" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Password</label>
+          <div class="pwd-wrap">
+            <input class="form-control" type="password" id="loginPassword" required placeholder="Enter your password" autocomplete="current-password" />
+            <button type="button" id="toggleLoginPwd" class="pwd-toggle">Show</button>
+          </div>
+        </div>
+        <button id="loginBtn" type="submit" class="btn btn-primary" style="width:100%; padding:12px; margin-top:6px;">
+          Sign In as Agent
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= AGENT PORTAL SHELL ================= -->
+  <div id="appShell" class="app-shell hidden">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">RGS QR CONNECT</div>
+        <div class="sidebar-sub">Agent Workspace</div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard">📊 Dashboard</button>
+        <button class="nav-item" data-view="businesses">🏢 My Businesses</button>
+        <button class="nav-item" data-view="analytics">📈 My Scan Analytics</button>
+        <button class="nav-item" data-view="profile">👤 Account & Security</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="agentNameDisplay" style="font-weight:700; color:#fff;">Agent</div>
+        <div id="agentIdDisplay" style="color:#38bdf8; font-size:11px; font-weight:700;"></div>
+        <div id="agentEmailDisplay" style="color:#94a3b8; font-size:11px; margin-bottom:10px; word-break:break-all;"></div>
+        <button id="logoutBtn" class="btn btn-sm btn-danger" style="width:100%;">Logout</button>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggleBtn" class="btn btn-sm menu-toggle" aria-label="Menu">☰</button>
+          <h2 id="pageTitle" class="page-title">Dashboard</h2>
+        </div>
+        <div class="topbar-actions">
+          <button id="quickRegisterBtn" class="btn btn-sm btn-primary">+ Register Business</button>
+          <button id="refreshCurrentBtn" class="btn btn-sm" title="Refresh">↻</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- VIEW: DASHBOARD -->
+        <section id="view-dashboard" class="view-section">
+          <div class="grid-4" style="margin-bottom:20px;">
+            <div class="stat-card">
+              <div class="stat-label">My Businesses</div>
+              <div id="dashTotalBiz" class="stat-value">0</div>
+              <div id="dashBizSub" class="stat-sub">0 active · 0 inactive</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Total QR Scans</div>
+              <div id="dashTotalScans" class="stat-value">0</div>
+              <div id="dashScansToday" class="stat-sub">0 scans today</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Last 7 Days</div>
+              <div id="dashScans7" class="stat-value">0</div>
+              <div class="stat-sub">Recent weekly scans</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Last 30 Days</div>
+              <div id="dashScans30" class="stat-value">0</div>
+              <div class="stat-sub">Monthly scan volume</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div class="card-title">14-Day QR Scan Trend</div></div>
+              <div id="dashTrendChart" class="svg-chart-wrap"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">Scanner Devices</div></div>
+              <div id="dashDeviceBreakdown"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Top Performing Businesses</div>
+              <button class="btn btn-sm" onclick="switchView('businesses')">View All →</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Business</th><th>Slug / Link</th><th>Category</th><th>Status</th><th>Scans</th><th>QR & Link</th></tr></thead>
+                <tbody id="dashTopBusinesses"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">My Recent Activity</div></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Time</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+                <tbody id="dashRecentLogs"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: MY BUSINESSES -->
+        <section id="view-businesses" class="view-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">My Registered Businesses</div>
+                <div style="font-size:12px; color:var(--text-muted);">Register business profiles, generate permanent QR codes, and manage active status</div>
+              </div>
+              <button id="openCreateBizBtn" class="btn btn-primary">+ Register Business</button>
+            </div>
+
+            <div class="toolbar">
+              <input id="bizSearchInput" class="form-control search-input" type="text" placeholder="Search business name, owner, slug, mobile..." />
+              <select id="bizStatusFilter" class="form-control">
+                <option value="">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+              <button id="bizFilterBtn" class="btn">Filter</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Business</th>
+                    <th>ID / Permanent Slug</th>
+                    <th>Category</th>
+                    <th>Contact</th>
+                    <th>Scans</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="businessesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: ANALYTICS -->
+        <section id="view-analytics" class="view-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">My QR Scan Analytics</div>
+              <div class="flex-row">
+                <select id="anaDaysSelect" class="form-control" style="width:auto;">
+                  <option value="14">Last 14 Days</option>
+                  <option value="30" selected>Last 30 Days</option>
+                  <option value="90">Last 90 Days</option>
+                </select>
+                <button id="anaRefreshBtn" class="btn btn-primary btn-sm">Apply</button>
+              </div>
+            </div>
+
+            <div class="grid-4" style="margin-bottom:18px;">
+              <div class="stat-card"><div class="stat-label">Businesses</div><div id="anaTotalBiz" class="stat-value">0</div></div>
+              <div class="stat-card"><div class="stat-label">Today Scans</div><div id="anaToday" class="stat-value">0</div></div>
+              <div class="stat-card"><div class="stat-label">7-Day Scans</div><div id="ana7" class="stat-value">0</div></div>
+              <div class="stat-card"><div class="stat-label">30-Day Scans</div><div id="ana30" class="stat-value">0</div></div>
+            </div>
+
+            <div class="card" style="margin-bottom:18px;">
+              <div class="card-title" style="margin-bottom:10px;">Daily Scan Trend</div>
+              <div id="anaTrendChart" class="svg-chart-wrap"></div>
+            </div>
+
+            <div class="grid-3" style="margin-bottom:18px;">
+              <div class="card"><div class="card-title" style="margin-bottom:8px;">Devices</div><div id="anaDevices"></div></div>
+              <div class="card"><div class="card-title" style="margin-bottom:8px;">Operating Systems</div><div id="anaOS"></div></div>
+              <div class="card"><div class="card-title" style="margin-bottom:8px;">Browsers</div><div id="anaBrowsers"></div></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title" style="margin-bottom:10px;">Business-Wise Performance</div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Business</th><th>Category</th><th>Status</th><th>Today</th><th>7 Days</th><th>30 Days</th><th>Lifetime</th></tr></thead>
+                  <tbody id="anaBizTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: ACCOUNT & SECURITY -->
+        <section id="view-profile" class="view-section hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div class="card-title">My Agent Profile</div></div>
+              <div id="agentProfileDetails" style="font-size:13.5px; line-height:2;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><div class="card-title">Change Password</div></div>
+              <form id="changePasswordForm">
+                <div class="form-group">
+                  <label class="form-label">Current Password</label>
+                  <input id="pwdCurrent" class="form-control" type="password" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">New Password (min 8 chars)</label>
+                  <input id="pwdNew" class="form-control" type="password" minlength="8" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Confirm New Password</label>
+                  <input id="pwdConfirm" class="form-control" type="password" minlength="8" required />
+                </div>
+                <div class="form-group">
+                  <label style="font-size:12px; display:flex; align-items:center; gap:8px; cursor:pointer;">
+                    <input id="pwdRevokeOthers" type="checkbox" checked />
+                    Log out all other active sessions
+                  </label>
+                </div>
+                <button id="savePwdBtn" type="submit" class="btn btn-primary">Update Password</button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: REGISTER / EDIT BUSINESS ================= -->
+  <div id="bizModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <div id="bizModalTitle" class="modal-title">Register Business Profile</div>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeModal('bizModal')">✕</button>
+      </div>
+      <form id="bizForm">
+        <div class="modal-body" id="bizModalBody">
+          <input type="hidden" id="bizFormId" />
+
+          <div id="bizSlugInfoWrap" class="form-group hidden">
+            <label class="form-label">Permanent QR Slug (Immutable)</label>
+            <input id="bizFormSlug" class="form-control" type="text" disabled />
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Business Name *</label>
+              <input id="bizFormName" class="form-control" type="text" required minlength="2" placeholder="e.g. Aroma Coffee House" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Owner Name *</label>
+              <input id="bizFormOwner" class="form-control" type="text" required minlength="2" placeholder="e.g. Rajesh Sharma" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Category *</label>
+              <input id="bizFormCategory" class="form-control" type="text" required placeholder="Restaurant, Salon, Clinic, Electronics..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">QR Profile Status</label>
+              <select id="bizFormStatus" class="form-control">
+                <option value="active">Active (Publicly Visible)</option>
+                <option value="inactive">Inactive (Temporarily Unavailable)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Business Logo (Paste Image URL OR Upload File)</label>
+            <input id="bizFormLogo" class="form-control" type="text" placeholder="https://example.com/logo.png" />
+            <div class="logo-upload-row">
+              <input id="bizLogoFileInput" type="file" accept="image/*" style="font-size:12px; max-width:100%;" />
+              <img id="bizLogoPreview" class="logo-preview-img" alt="Logo preview" />
+              <button type="button" id="clearLogoBtn" class="btn btn-sm hidden">Clear Logo</button>
+            </div>
+            <div class="form-hint">Uploaded images are automatically resized & compressed to fit safely.</div>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="form-label">Mobile Number *</label>
+              <input id="bizFormMobile" class="form-control" type="tel" required placeholder="+919876543210" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">WhatsApp Number</label>
+              <input id="bizFormWhatsapp" class="form-control" type="tel" placeholder="+919876543210" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Business Email</label>
+              <input id="bizFormEmail" class="form-control" type="email" placeholder="contact@business.com" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Full Shop / Office Address</label>
+            <input id="bizFormAddress" class="form-control" type="text" placeholder="Shop 12, Main Market, City, State" />
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Google Maps Link</label>
+              <input id="bizFormMaps" class="form-control" type="url" placeholder="https://maps.google.com/?q=..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Opening Hours</label>
+              <input id="bizFormHours" class="form-control" type="text" placeholder="Mon-Sat: 9:30 AM - 9:00 PM" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Business Description</label>
+            <textarea id="bizFormDesc" class="form-control" placeholder="Describe products, services, specialties..."></textarea>
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:6px;">
+            <div class="form-label" style="margin-bottom:10px; color:var(--primary);">Social & Website Links (Optional)</div>
+            <div class="grid-2">
+              <div class="form-group"><label class="form-label">Website</label><input id="bizSocWebsite" class="form-control" type="url" placeholder="https://..." /></div>
+              <div class="form-group"><label class="form-label">Instagram</label><input id="bizSocInstagram" class="form-control" type="url" placeholder="https://instagram.com/..." /></div>
+              <div class="form-group"><label class="form-label">Facebook</label><input id="bizSocFacebook" class="form-control" type="url" placeholder="https://facebook.com/..." /></div>
+              <div class="form-group"><label class="form-label">YouTube</label><input id="bizSocYoutube" class="form-control" type="url" placeholder="https://youtube.com/..." /></div>
+              <div class="form-group"><label class="form-label">LinkedIn</label><input id="bizSocLinkedin" class="form-control" type="url" placeholder="https://linkedin.com/..." /></div>
+              <div class="form-group"><label class="form-label">X / Twitter</label><input id="bizSocTwitter" class="form-control" type="url" placeholder="https://x.com/..." /></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('bizModal')">Cancel</button>
+          <button id="bizFormSubmitBtn" type="submit" class="btn btn-primary">Save & Generate QR</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: QR CODE, LINK & SHARE ================= -->
+  <div id="qrModal" class="modal-backdrop hidden">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div id="qrModalTitle" class="modal-title">QR Code & Share Link</div>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeModal('qrModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="qr-preview-box">
+          <div id="qrBizMeta" style="font-size:13px;"></div>
+          <div id="qrCodeContainer"></div>
+          <div id="qrBizStatusBadge"></div>
+
+          <div style="width:100%; text-align:left;">
+            <label class="form-label">Permanent Public Profile Link</label>
+            <div class="flex-row">
+              <input id="qrPublicUrlInput" class="form-control" type="text" readonly />
+              <button type="button" id="copyQrUrlBtn" class="btn btn-sm btn-primary">Copy</button>
+            </div>
+          </div>
+
+          <div class="share-actions">
+            <a id="openPublicPreviewBtn" href="#" target="_blank" rel="noopener" class="btn btn-sm">↗ Open Profile</a>
+            <a id="shareWhatsappBtn" href="#" target="_blank" rel="noopener" class="btn btn-sm btn-success">Share on WhatsApp</a>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="downloadQrBtn" class="btn">Download QR PNG</button>
+        <button type="button" id="downloadQrCardBtn" class="btn btn-primary">Download Printable QR Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: BUSINESS STATS ================= -->
+  <div id="statsModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <div id="statsModalTitle" class="modal-title">Business Analytics</div>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeModal('statsModal')">✕</button>
+      </div>
+      <div id="statsModalBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('statsModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION & STATE
+    // =========================================================================
+    const API_URL = "https://script.google.com/macros/s/AKfycbzWmhqGehJTtFXuRY_QvCePrbGThkUXaYPDJKvdr7kuVThvex2WEfg7VJ9CUwN4NOav/exec";
+    const TOKEN_KEY = "rgs_qr_agent_token";
+
+    const state = {
+      token: localStorage.getItem(TOKEN_KEY) || "",
+      user: null,
+      currentView: "dashboard",
+      businessesCache: [],
+      activeQrBiz: null
+    };
+
+    // =========================================================================
+    // API CLIENT
+    // =========================================================================
+    async function apiPost(action, data = {}) {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: action,
+          token: state.token || "",
+          data: data
+        })
+      });
+
+      const json = await response.json();
+      if (!json.success) {
+        if (
+          json.statusCode === 401 ||
+          json.code === "SESSION_EXPIRED" ||
+          json.code === "SESSION_REVOKED" ||
+          json.code === "UNAUTHORIZED" ||
+          json.code === "ACCOUNT_BLOCKED" ||
+          json.code === "ACCOUNT_NOT_FOUND"
+        ) {
+          handleSessionExpired(json.message);
+        }
+        throw new Error(json.message || "Request failed");
+      }
+      return json;
+    }
+
+    async function checkBackendHealth() {
+      const dot = document.getElementById("apiStatusDot");
+      const text = document.getElementById("apiStatusText");
+      try {
+        const res = await fetch(`${API_URL}?action=health`);
+        const json = await res.json();
+        if (json.success) {
+          dot.className = "dot online";
+          text.textContent = `Connected: ${json.data.platform} v${json.data.version}`;
+        } else {
+          throw new Error("Offline");
+        }
+      } catch (err) {
+        dot.className = "dot offline";
+        text.textContent = "Backend unreachable. Check Apps Script deployment.";
+      }
+    }
+
+    // =========================================================================
+    // INITIALIZATION & AUTHENTICATION
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", async () => {
+      bindEvents();
+      checkBackendHealth();
+
+      if (state.token) {
+        try {
+          const res = await apiPost("verifySession");
+          if (res.data && res.data.user && res.data.user.role === "AGENT") {
+            enterAgentApp(res.data.user);
+            return;
+          }
+          clearAuth();
+        } catch (err) {
+          clearAuth();
+        }
+      }
+      showLoginView();
+    });
+
+    function showLoginView() {
+      document.getElementById("loginView").classList.remove("hidden");
+      document.getElementById("appShell").classList.add("hidden");
+    }
+
+    async function enterAgentApp(user) {
+      state.user = user;
+      document.getElementById("agentNameDisplay").textContent = user.name || "Agent";
+      document.getElementById("agentIdDisplay").textContent = user.agentId || "";
+      document.getElementById("agentEmailDisplay").textContent = user.email || "";
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+
+      switchView("dashboard");
+    }
+
+    function clearAuth() {
+      state.token = "";
+      state.user = null;
+      localStorage.removeItem(TOKEN_KEY);
+    }
+
+    function handleSessionExpired(msg) {
+      clearAuth();
+      showLoginView();
+      showToast(msg || "Session expired. Please sign in again.", "error");
+    }
+
+    // =========================================================================
+    // EVENT BINDINGS
+    // =========================================================================
+    function bindEvents() {
+      document.getElementById("toggleLoginPwd").addEventListener("click", () => {
+        const inp = document.getElementById("loginPassword");
+        const btn = document.getElementById("toggleLoginPwd");
+        const show = inp.type === "password";
+        inp.type = show ? "text" : "password";
+        btn.textContent = show ? "Hide" : "Show";
+      });
+
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("loginBtn");
+        const identifier = document.getElementById("loginIdentifier").value.trim();
+        const password = document.getElementById("loginPassword").value;
+
+        setLoading(btn, true, "Signing in...");
+        try {
+          const res = await apiPost("agentLogin", { identifier, password });
+          state.token = res.data.token;
+          localStorage.setItem(TOKEN_KEY, state.token);
+          document.getElementById("loginPassword").value = "";
+          showToast("Welcome, " + res.data.user.name, "success");
+          await enterAgentApp(res.data.user);
+        } catch (err) {
+          showToast(err.message, "error");
+        } finally {
+          setLoading(btn, false, "Sign In as Agent");
+        }
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        try { await apiPost("logout"); } catch (ignore) {}
+        clearAuth();
+        showLoginView();
+        showToast("Logged out successfully.", "info");
+      });
+
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          switchView(btn.dataset.view);
+          closeMobileSidebar();
+        });
+      });
+
+      document.getElementById("menuToggleBtn").addEventListener("click", () => {
+        document.getElementById("sidebar").classList.toggle("open");
+        document.getElementById("sidebarBackdrop").classList.toggle("open");
+      });
+      document.getElementById("sidebarBackdrop").addEventListener("click", closeMobileSidebar);
+
+      document.getElementById("refreshCurrentBtn").addEventListener("click", loadCurrentView);
+      document.getElementById("quickRegisterBtn").addEventListener("click", () => openBizModal());
+      document.getElementById("openCreateBizBtn").addEventListener("click", () => openBizModal());
+
+      document.getElementById("bizFilterBtn").addEventListener("click", loadBusinesses);
+      document.getElementById("bizSearchInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") loadBusinesses();
+      });
+
+      document.getElementById("bizForm").addEventListener("submit", submitBizForm);
+      document.getElementById("bizFormLogo").addEventListener("input", updateLogoPreviewFromInput);
+      document.getElementById("bizLogoFileInput").addEventListener("change", handleLogoFileUpload);
+      document.getElementById("clearLogoBtn").addEventListener("click", () => {
+        document.getElementById("bizFormLogo").value = "";
+        document.getElementById("bizLogoFileInput").value = "";
+        updateLogoPreviewFromInput();
+      });
+
+      document.getElementById("anaRefreshBtn").addEventListener("click", loadAnalytics);
+      document.getElementById("changePasswordForm").addEventListener("submit", submitChangePasswordForm);
+
+      document.getElementById("copyQrUrlBtn").addEventListener("click", () => {
+        const val = document.getElementById("qrPublicUrlInput").value;
+        navigator.clipboard.writeText(val);
+        showToast("Business QR URL copied to clipboard!", "success");
+      });
+      document.getElementById("downloadQrBtn").addEventListener("click", downloadRawQrPng);
+      document.getElementById("downloadQrCardBtn").addEventListener("click", downloadPrintableQrCard);
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("sidebarBackdrop").classList.remove("open");
+    }
+
+    function switchView(viewName) {
+      state.currentView = viewName;
+      document.querySelectorAll(".nav-item").forEach((el) => {
+        el.classList.toggle("active", el.dataset.view === viewName);
+      });
+      document.querySelectorAll(".view-section").forEach((sec) => {
+        sec.classList.toggle("hidden", sec.id !== `view-${viewName}`);
+      });
+
+      const titles = {
+        dashboard: "Agent Dashboard",
+        businesses: "My Businesses",
+        analytics: "My Scan Analytics",
+        profile: "Account & Security"
+      };
+      document.getElementById("pageTitle").textContent = titles[viewName] || "Agent Portal";
+      loadCurrentView();
+    }
+
+    function loadCurrentView() {
+      switch (state.currentView) {
+        case "dashboard": return loadDashboard();
+        case "businesses": return loadBusinesses();
+        case "analytics": return loadAnalytics();
+        case "profile": return loadProfileView();
+      }
+    }
+
+    // =========================================================================
+    // VIEW: DASHBOARD
+    // =========================================================================
+    async function loadDashboard() {
+      try {
+        const res = await apiPost("getAgentDashboard");
+        const d = res.data;
+        const s = d.summary;
+
+        document.getElementById("dashTotalBiz").textContent = s.totalBusinesses;
+        document.getElementById("dashBizSub").textContent = `${s.activeBusinesses} active · ${s.inactiveBusinesses} inactive`;
+        document.getElementById("dashTotalScans").textContent = s.totalScans;
+        document.getElementById("dashScansToday").textContent = `${s.scansToday} scans today`;
+        document.getElementById("dashScans7").textContent = s.scansLast7Days;
+        document.getElementById("dashScans30").textContent = s.scansLast30Days;
+
+        renderTrendChart("dashTrendChart", d.dailyScanTrend || []);
+        renderBreakdownBars("dashDeviceBreakdown", d.deviceBreakdown || {});
+
+        const top = d.topBusinesses || [];
+        if (top.length && !state.businessesCache.length) {
+          state.businessesCache = top;
+        }
+
+        document.getElementById("dashTopBusinesses").innerHTML = top.length
+          ? top.map((b) => {
+              const url = getPublicProfileUrl(b.slug, b.qrUrl);
+              return `
+                <tr>
+                  <td><strong>${esc(b.businessName)}</strong><div style="font-size:11px;color:var(--text-muted)">${esc(b.businessId)}</div></td>
+                  <td><a href="${esc(url)}" target="_blank" style="color:var(--primary); font-size:12px;">${esc(b.slug)}</a></td>
+                  <td>${esc(b.category)}</td>
+                  <td>${statusBadge(b.status)}</td>
+                  <td><strong>${b.totalScans}</strong></td>
+                  <td>
+                    <button class="btn btn-sm btn-primary" onclick='openQrModalWithObject(${JSON.stringify(b).replace(/'/g, "&#39;")})'>QR & Link</button>
+                  </td>
+                </tr>
+              `;
+            }).join("")
+          : `<tr><td colspan="6" class="empty-state">You haven't registered any businesses yet. Click "+ Register Business" to create your first one!</td></tr>`;
+
+        const logs = d.recentActivity || [];
+        document.getElementById("dashRecentLogs").innerHTML = logs.length
+          ? logs.map((l) => `
+              <tr>
+                <td style="white-space:nowrap; font-size:12px;">${formatDateTime(l.timestamp)}</td>
+                <td><strong>${esc(l.action)}</strong></td>
+                <td>${esc(l.targetId || "-")}</td>
+                <td>${esc(l.details)}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="4" class="empty-state">No recent activity yet.</td></tr>`;
+      } catch (err) {
+        showToast("Dashboard load failed: " + err.message, "error");
+      }
+    }
+
+    // =========================================================================
+    // VIEW: MY BUSINESSES
+    // =========================================================================
+    async function loadBusinesses() {
+      const search = document.getElementById("bizSearchInput").value.trim();
+      const status = document.getElementById("bizStatusFilter").value;
+
+      try {
+        const res = await apiPost("getMyBusinesses", { search, status });
+        const list = res.data.businesses || [];
+        if (!search && !status) state.businessesCache = list;
+
+        const tbody = document.getElementById("businessesTableBody");
+        if (!list.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No businesses found.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = list.map((b) => {
+          const thumb = b.logoUrl
+            ? `<img src="${esc(b.logoUrl)}" class="biz-thumb" alt="logo" onerror="this.style.display='none'" />`
+            : `<div class="biz-thumb">${esc((b.businessName || "B").slice(0, 2).toUpperCase())}</div>`;
+
+          const url = getPublicProfileUrl(b.slug, b.qrUrl);
+
+          return `
+            <tr>
+              <td>
+                <div class="flex-row">
+                  ${thumb}
+                  <div>
+                    <strong>${esc(b.businessName)}</strong>
+                    <div style="font-size:11px;color:var(--text-muted)">Owner: ${esc(b.ownerName)}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <strong>${esc(b.businessId)}</strong>
+                <div style="font-size:11px;"><a href="${esc(url)}" target="_blank" style="color:var(--primary)">/${esc(b.slug)}</a></div>
+              </td>
+              <td>${esc(b.category)}</td>
+              <td><div>${esc(b.mobile)}</div><div style="font-size:11px;color:var(--text-muted)">${esc(b.email || "-")}</div></td>
+              <td><strong>${b.totalScans}</strong></td>
+              <td>${statusBadge(b.status)}</td>
+              <td>
+                <div class="actions-cell">
+                  <button class="btn btn-sm btn-primary" onclick='openQrModalWithObject(${JSON.stringify(b).replace(/'/g, "&#39;")})'>QR & Link</button>
+                  <button class="btn btn-sm" onclick="viewBusinessStats('${esc(b.businessId)}')">Stats</button>
+                  <button class="btn btn-sm" onclick="openBizModal('${esc(b.businessId)}')">Edit</button>
+                  ${b.status === "active"
+                    ? `<button class="btn btn-sm btn-warning" onclick="toggleBusinessStatus('${esc(b.businessId)}', 'deactivateBusiness')">Deactivate</button>`
+                    : `<button class="btn btn-sm btn-success" onclick="toggleBusinessStatus('${esc(b.businessId)}', 'activateBusiness')">Activate</button>`
+                  }
+                  <button class="btn btn-sm btn-danger" onclick="deleteBusiness('${esc(b.businessId)}', '${esc(b.businessName)}')">Delete</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      } catch (err) {
+        showToast("Failed to load businesses: " + err.message, "error");
+      }
+    }
+
+    function openBizModal(businessId = "") {
+      const isEdit = Boolean(businessId);
+      document.getElementById("bizModalTitle").textContent = isEdit
+        ? `Edit Business (${businessId})`
+        : "Register New Business Profile";
+      document.getElementById("bizFormId").value = businessId;
+      document.getElementById("bizSlugInfoWrap").classList.toggle("hidden", !isEdit);
+      document.getElementById("bizLogoFileInput").value = "";
+
+      if (isEdit) {
+        const b = state.businessesCache.find((x) => x.businessId === businessId);
+        if (b) {
+          document.getElementById("bizFormSlug").value = b.slug;
+          document.getElementById("bizFormName").value = b.businessName;
+          document.getElementById("bizFormOwner").value = b.ownerName;
+          document.getElementById("bizFormCategory").value = b.category;
+          document.getElementById("bizFormStatus").value = b.status;
+          document.getElementById("bizFormLogo").value = b.logoUrl || "";
+          document.getElementById("bizFormMobile").value = b.mobile;
+          document.getElementById("bizFormWhatsapp").value = b.whatsapp || "";
+          document.getElementById("bizFormEmail").value = b.email || "";
+          document.getElementById("bizFormAddress").value = b.address || "";
+          document.getElementById("bizFormMaps").value = b.mapsLink || "";
+          document.getElementById("bizFormHours").value = typeof b.openingHours === "object"
+            ? JSON.stringify(b.openingHours)
+            : (b.openingHours || "");
+          document.getElementById("bizFormDesc").value = b.description || "";
+
+          const soc = b.socialLinks || {};
+          document.getElementById("bizSocWebsite").value = soc.website || "";
+          document.getElementById("bizSocInstagram").value = soc.instagram || "";
+          document.getElementById("bizSocFacebook").value = soc.facebook || "";
+          document.getElementById("bizSocYoutube").value = soc.youtube || "";
+          document.getElementById("bizSocLinkedin").value = soc.linkedin || "";
+          document.getElementById("bizSocTwitter").value = soc.twitter || "";
+        }
+      } else {
+        document.getElementById("bizForm").reset();
+        document.getElementById("bizFormId").value = "";
+        document.getElementById("bizFormStatus").value = "active";
+      }
+
+      updateLogoPreviewFromInput();
+      openModal("bizModal");
+      document.getElementById("bizModalBody").scrollTop = 0;
+    }
+
+    async function submitBizForm(e) {
+      e.preventDefault();
+      const btn = document.getElementById("bizFormSubmitBtn");
+      const businessId = document.getElementById("bizFormId").value.trim();
+
+      const socialLinks = {};
+      const socFields = [
+        ["website", "bizSocWebsite"],
+        ["instagram", "bizSocInstagram"],
+        ["facebook", "bizSocFacebook"],
+        ["youtube", "bizSocYoutube"],
+        ["linkedin", "bizSocLinkedin"],
+        ["twitter", "bizSocTwitter"]
+      ];
+      socFields.forEach(([key, id]) => {
+        const v = document.getElementById(id).value.trim();
+        if (v) socialLinks[key] = v;
+      });
+
+      const payload = {
+        businessName: document.getElementById("bizFormName").value.trim(),
+        ownerName: document.getElementById("bizFormOwner").value.trim(),
+        category: document.getElementById("bizFormCategory").value.trim(),
+        status: document.getElementById("bizFormStatus").value,
+        logoUrl: document.getElementById("bizFormLogo").value.trim(),
+        mobile: document.getElementById("bizFormMobile").value.trim(),
+        whatsapp: document.getElementById("bizFormWhatsapp").value.trim(),
+        email: document.getElementById("bizFormEmail").value.trim(),
+        address: document.getElementById("bizFormAddress").value.trim(),
+        mapsLink: document.getElementById("bizFormMaps").value.trim(),
+        openingHours: document.getElementById("bizFormHours").value.trim(),
+        description: document.getElementById("bizFormDesc").value.trim(),
+        socialLinks
+      };
+
+      setLoading(btn, true, "Saving...");
+      try {
+        let res;
+        if (businessId) {
+          payload.businessId = businessId;
+          res = await apiPost("updateBusiness", payload);
+          showToast("Business profile updated!", "success");
+        } else {
+          res = await apiPost("createBusiness", payload);
+          showToast("Business registered! Here is your QR code & link.", "success");
+        }
+
+        closeModal("bizModal");
+        await loadCurrentView();
+
+        if (!businessId && res.data) {
+          openQrModalWithObject(res.data);
+        }
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        setLoading(btn, false, "Save & Generate QR");
+      }
+    }
+
+    async function toggleBusinessStatus(businessId, action) {
+      try {
+        await apiPost(action, { businessId });
+        showToast(
+          action === "activateBusiness" ? "Business QR profile activated!" : "Business QR profile deactivated (link preserved).",
+          "success"
+        );
+        await loadBusinesses();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function deleteBusiness(businessId, name) {
+      if (!confirm(`Are you sure you want to delete "${name}" (${businessId})?`)) return;
+      try {
+        await apiPost("deleteBusiness", { businessId });
+        showToast("Business deleted.", "success");
+        await loadBusinesses();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    // =========================================================================
+    // LOGO COMPRESSION & PREVIEW
+    // =========================================================================
+    function updateLogoPreviewFromInput() {
+      const val = document.getElementById("bizFormLogo").value.trim();
+      const img = document.getElementById("bizLogoPreview");
+      const clearBtn = document.getElementById("clearLogoBtn");
+      if (val) {
+        img.src = val;
+        img.style.display = "block";
+        clearBtn.classList.remove("hidden");
+      } else {
+        img.src = "";
+        img.style.display = "none";
+        clearBtn.classList.add("hidden");
+      }
+    }
+
+    function handleLogoFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        showToast("Please select a valid image file.", "error");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const maxDim = 220;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          let dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+          if (dataUrl.length > 42000) {
+            dataUrl = canvas.toDataURL("image/jpeg", 0.55);
+          }
+          if (dataUrl.length > 44000) {
+            showToast("Image still too large. Please use a smaller image or paste an image URL.", "error");
+            return;
+          }
+
+          document.getElementById("bizFormLogo").value = dataUrl;
+          updateLogoPreviewFromInput();
+          showToast("Logo attached & optimized!", "success");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================================
+    // QR CODE, SHARE LINK & PRINTABLE STANDEE CARD
+    // =========================================================================
+    function getPublicProfileUrl(slug, serverQrUrl) {
+      let base = "";
+      if (serverQrUrl && /^https?:\/\//i.test(serverQrUrl) && !serverQrUrl.includes("rgs-qr-connect.vercel.app")) {
+        try {
+          base = new URL(serverQrUrl).origin;
+        } catch (ignore) {}
+      }
+      if (!base && window.location.origin && /^https?:\/\//i.test(window.location.origin)) {
+        base = window.location.origin;
+      }
+      if (!base) {
+        return serverQrUrl || `profile.html?slug=${encodeURIComponent(slug)}`;
+      }
+      return `${base.replace(/\/+$/, "")}/profile.html?slug=${encodeURIComponent(slug)}`;
+    }
+
+    function openQrModalWithObject(biz) {
+      const publicUrl = getPublicProfileUrl(biz.slug, biz.qrUrl);
+      state.activeQrBiz = { ...biz, publicUrl };
+
+      document.getElementById("qrModalTitle").textContent = `QR & Link — ${biz.businessName}`;
+      document.getElementById("qrBizMeta").innerHTML = `
+        <strong>${esc(biz.businessName)}</strong><br/>
+        <span style="color:var(--text-muted)">ID: ${esc(biz.businessId)} · Slug: <code>${esc(biz.slug)}</code></span>
+      `;
+      document.getElementById("qrBizStatusBadge").innerHTML = statusBadge(biz.status);
+      document.getElementById("qrPublicUrlInput").value = publicUrl;
+      document.getElementById("openPublicPreviewBtn").href = publicUrl;
+
+      const waText = encodeURIComponent(
+        `Hello! Here is the digital QR profile for *${biz.businessName}*:\n${publicUrl}`
+      );
+      document.getElementById("shareWhatsappBtn").href = `https://wa.me/?text=${waText}`;
+
+      const container = document.getElementById("qrCodeContainer");
+      container.innerHTML = "";
+      if (typeof QRCode !== "undefined") {
+        new QRCode(container, {
+          text: publicUrl,
+          width: 210,
+          height: 210,
+          colorDark: "#0f172a",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      } else {
+        container.textContent = "QR generator failed to load.";
+      }
+
+      openModal("qrModal");
+    }
+
+    function downloadRawQrPng() {
+      const canvas = document.querySelector("#qrCodeContainer canvas");
+      const img = document.querySelector("#qrCodeContainer img");
+      const url = canvas ? canvas.toDataURL("image/png") : (img ? img.src : "");
+      if (!url) {
+        showToast("QR image is not ready.", "error");
+        return;
+      }
+      const slug = state.activeQrBiz ? state.activeQrBiz.slug : "qr";
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${slug}-qr.png`;
+      a.click();
+    }
+
+    function downloadPrintableQrCard() {
+      const qrCanvas = document.querySelector("#qrCodeContainer canvas");
+      if (!qrCanvas || !state.activeQrBiz) {
+        showToast("QR canvas not ready.", "error");
+        return;
+      }
+
+      const biz = state.activeQrBiz;
+      const card = document.createElement("canvas");
+      card.width = 800;
+      card.height = 1040;
+      const ctx = card.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, card.width, card.height);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, card.width, 190);
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 22px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("RGS QR CONNECT", 400, 58);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 38px sans-serif";
+      ctx.fillText((biz.businessName || "").slice(0, 28), 400, 118);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "22px sans-serif";
+      ctx.fillText((biz.category || "Business Profile").toUpperCase(), 400, 160);
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(175, 250, 450, 450);
+      ctx.drawImage(qrCanvas, 200, 275, 400, 400);
+
+      ctx.fillStyle = "#0284c7";
+      ctx.font = "bold 26px sans-serif";
+      ctx.fillText("SCAN TO VIEW DIGITAL PROFILE", 400, 765);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "20px sans-serif";
+      ctx.fillText("Call · WhatsApp · Location · Opening Hours · Socials", 400, 808);
+
+      if (biz.mobile) {
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 24px sans-serif";
+        ctx.fillText(`Contact: ${biz.mobile}`, 400, 875);
+      }
+
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillRect(0, 940, card.width, 100);
+      ctx.fillStyle = "#64748b";
+      ctx.font = "18px sans-serif";
+      ctx.fillText(biz.publicUrl.slice(0, 68), 400, 985);
+      ctx.fillText(`ID: ${biz.businessId}  |  Slug: ${biz.slug}`, 400, 1015);
+
+      const a = document.createElement("a");
+      a.href = card.toDataURL("image/png");
+      a.download = `${biz.slug}-qr-standee.png`;
+      a.click();
+      showToast("Printable QR Card downloaded!", "success");
+    }
+
+    // =========================================================================
+    // BUSINESS & AGENT ANALYTICS
+    // =========================================================================
+    async function viewBusinessStats(businessId) {
+      try {
+        const res = await apiPost("getBusinessAnalytics", { businessId, days: 30 });
+        const d = res.data;
+        const s = d.summary;
+
+        document.getElementById("statsModalTitle").textContent = `QR Analytics — ${d.business.businessName}`;
+        document.getElementById("statsModalBody").innerHTML = `
+          <div class="grid-4" style="margin-bottom:16px;">
+            <div class="stat-card"><div class="stat-label">Total Scans</div><div class="stat-value">${s.totalScans}</div></div>
+            <div class="stat-card"><div class="stat-label">Today</div><div class="stat-value">${s.scansToday}</div></div>
+            <div class="stat-card"><div class="stat-label">7 Days</div><div class="stat-value">${s.scansLast7Days}</div></div>
+            <div class="stat-card"><div class="stat-label">30 Days</div><div class="stat-value">${s.scansLast30Days}</div></div>
+          </div>
+          <div class="card" style="margin-bottom:14px;">
+            <div class="card-title" style="margin-bottom:8px;">30-Day Scan Trend</div>
+            <div id="modalBizTrend"></div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div class="card-title" style="margin-bottom:8px;">Devices</div><div id="modalBizDev"></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:8px;">Browsers</div><div id="modalBizBr"></div></div>
+          </div>
+        `;
+        renderTrendChart("modalBizTrend", d.dailyTrend || []);
+        renderBreakdownBars("modalBizDev", d.deviceBreakdown || {});
+        renderBreakdownBars("modalBizBr", d.browserBreakdown || {});
+        openModal("statsModal");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function loadAnalytics() {
+      const days = parseInt(document.getElementById("anaDaysSelect").value, 10) || 30;
+      try {
+        const res = await apiPost("getAgentAnalytics", { days });
+        const d = res.data;
+        const s = d.summary;
+
+        document.getElementById("anaTotalBiz").textContent = s.totalBusinesses;
+        document.getElementById("anaToday").textContent = s.scansToday;
+        document.getElementById("ana7").textContent = s.scansLast7Days;
+        document.getElementById("ana30").textContent = s.scansLast30Days;
+
+        renderTrendChart("anaTrendChart", d.dailyTrend || []);
+        renderBreakdownBars("anaDevices", d.deviceBreakdown || {});
+        renderBreakdownBars("anaOS", d.osBreakdown || {});
+        renderBreakdownBars("anaBrowsers", d.browserBreakdown || {});
+
+        const rows = d.businessWiseStats || [];
+        document.getElementById("anaBizTable").innerHTML = rows.length
+          ? rows.map((b) => `
+              <tr>
+                <td><strong>${esc(b.businessName)}</strong><div style="font-size:11px;color:var(--text-muted)">${esc(b.slug)}</div></td>
+                <td>${esc(b.category)}</td>
+                <td>${statusBadge(b.status)}</td>
+                <td>${b.scansToday}</td>
+                <td>${b.scansLast7Days}</td>
+                <td>${b.scansLast30Days}</td>
+                <td><strong>${b.totalScans}</strong></td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="7" class="empty-state">No businesses registered yet.</td></tr>`;
+      } catch (err) {
+        showToast("Analytics load failed: " + err.message, "error");
+      }
+    }
+
+    // =========================================================================
+    // VIEW: AGENT PROFILE & PASSWORD
+    // =========================================================================
+    function loadProfileView() {
+      const u = state.user || {};
+      document.getElementById("agentProfileDetails").innerHTML = `
+        <div><strong>Agent ID:</strong> <code>${esc(u.agentId)}</code></div>
+        <div><strong>Name:</strong> ${esc(u.name)}</div>
+        <div><strong>Email:</strong> ${esc(u.email)}</div>
+        <div><strong>Phone:</strong> ${esc(u.phone || "-")}</div>
+        <div><strong>Status:</strong> ${statusBadge(u.status)}</div>
+        <div><strong>Last Login:</strong> ${u.lastLoginAt ? formatDateTime(u.lastLoginAt) : "Current Session"}</div>
+      `;
+    }
+
+    async function submitChangePasswordForm(e) {
+      e.preventDefault();
+      const currentPassword = document.getElementById("pwdCurrent").value;
+      const newPassword = document.getElementById("pwdNew").value;
+      const confirm = document.getElementById("pwdConfirm").value;
+      const revokeOtherSessions = document.getElementById("pwdRevokeOthers").checked;
+
+      if (newPassword !== confirm) {
+        showToast("New passwords do not match.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("savePwdBtn");
+      setLoading(btn, true, "Updating...");
+      try {
+        await apiPost("changePassword", { currentPassword, newPassword, revokeOtherSessions });
+        document.getElementById("changePasswordForm").reset();
+        showToast("Password updated successfully!", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        setLoading(btn, false, "Update Password");
+      }
+    }
+
+    // =========================================================================
+    // CHART & UI HELPERS
+    // =========================================================================
+    function renderTrendChart(containerId, series) {
+      const el = document.getElementById(containerId);
+      if (!series || !series.length) {
+        el.innerHTML = `<div class="empty-state">No scan data available.</div>`;
+        return;
+      }
+
+      const w = Math.max(520, series.length * 24);
+      const h = 190;
+      const padL = 36, padR = 16, padT = 16, padB = 34;
+      const maxVal = Math.max(1, ...series.map((p) => p.count));
+      const innerW = w - padL - padR;
+      const innerH = h - padT - padB;
+      const barW = Math.max(6, Math.floor((innerW / series.length) * 0.62));
+
+      let bars = "";
+      let labels = "";
+      series.forEach((p, idx) => {
+        const x = padL + (idx * (innerW / series.length)) + ((innerW / series.length - barW) / 2);
+        const bh = Math.round((p.count / maxVal) * innerH);
+        const y = padT + innerH - bh;
+        bars += `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="3" fill="#0284c7"><title>${p.date}: ${p.count} scans</title></rect>`;
+        if (series.length <= 15 || idx % Math.ceil(series.length / 8) === 0 || idx === series.length - 1) {
+          labels += `<text x="${x + barW / 2}" y="${h - 10}" font-size="10" fill="#64748b" text-anchor="middle">${p.date.slice(5)}</text>`;
+        }
+      });
+
+      el.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:190px; display:block;">
+          <line x1="${padL}" y1="${padT + innerH}" x2="${w - padR}" y2="${padT + innerH}" stroke="#cbd5e1" />
+          <text x="${padL - 6}" y="${padT + 8}" font-size="10" fill="#64748b" text-anchor="end">${maxVal}</text>
+          <text x="${padL - 6}" y="${padT + innerH}" font-size="10" fill="#64748b" text-anchor="end">0</text>
+          ${bars}
+          ${labels}
+        </svg>
+      `;
+    }
+
+    function renderBreakdownBars(containerId, mapObj) {
+      const el = document.getElementById(containerId);
+      const entries = Object.entries(mapObj || {}).sort((a, b) => b[1] - a[1]);
+      if (!entries.length) {
+        el.innerHTML = `<div class="empty-state">No scan telemetry yet.</div>`;
+        return;
+      }
+      const total = entries.reduce((sum, item) => sum + item[1], 0) || 1;
+      el.innerHTML = entries.map(([label, count]) => {
+        const pct = Math.round((count / total) * 100);
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${esc(label)}</span><strong>${count} (${pct}%)</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function statusBadge(status) {
+      const s = String(status || "").toLowerCase();
+      if (s === "active") return `<span class="badge badge-active">Active</span>`;
+      return `<span class="badge badge-inactive">${esc(status || "Inactive")}</span>`;
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function setLoading(btn, isLoading, loadingText) {
+      if (isLoading) {
+        btn.dataset.origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = loadingText;
+      } else {
+        btn.disabled = false;
+        btn.textContent = btn.dataset.origText || loadingText;
+      }
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    function esc(str) {
+      return String(str === null || str === undefined ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatDateTime(iso) {
+      if (!iso) return "-";
+      const d = new Date(iso);
+      return isNaN(d) ? iso : d.toLocaleString();
+    }
+  </script>
+</body>
+</html>
