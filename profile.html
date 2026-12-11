@@ -4,10 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Business Profile — RGS QR CONNECT</title>
-  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="favicon.png" />
+  <meta name="theme-color" content="#ffffff" />
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #ffffff;
       --surface: #ffffff;
       --surface-alt: #f8fafc;
       --dark: #0f172a;
@@ -38,6 +40,7 @@
       width: 100%;
       min-height: 100%;
       overflow-x: hidden;
+      background: #ffffff;
     }
 
     body {
@@ -94,19 +97,20 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      color: rgba(255, 255, 255, 0.9);
+      color: rgba(255, 255, 255, 0.94);
       font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.6px;
       text-transform: uppercase;
     }
 
-    .brand-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #38bdf8;
-      box-shadow: 0 0 10px #38bdf8;
+    .brand-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 2px;
     }
 
     .pill-btn {
@@ -360,41 +364,12 @@
       flex-shrink: 0;
     }
 
-    .info-body {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .info-label {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      font-weight: 600;
-      margin-bottom: 2px;
-    }
-
-    .info-val {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
-
-    .info-val a {
-      color: var(--primary);
-      text-decoration: none;
-    }
+    .info-body { min-width: 0; flex: 1; }
+    .info-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; margin-bottom: 2px; }
+    .info-val { font-size: 14px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; word-break: break-word; }
+    .info-val a { color: var(--primary); text-decoration: none; }
     .info-val a:hover { text-decoration: underline; }
-
-    .map-inline-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      margin-top: 6px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--primary);
-    }
+    .map-inline-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--primary); }
 
     /* Social Links */
     .social-grid {
@@ -425,7 +400,53 @@
       transform: translateY(-1px);
     }
 
-    /* State Views (Centered Full-Screen) */
+    /* Custom Theme Host */
+    .custom-theme-shell {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-height: calc(100dvh - 54px);
+      background: #ffffff;
+      position: relative;
+    }
+    .custom-theme-frame {
+      width: 100%;
+      flex: 1;
+      min-height: calc(100dvh - 54px);
+      border: none;
+      background: #ffffff;
+    }
+    .theme-float-bar {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top));
+      right: 12px;
+      z-index: 50;
+      display: flex;
+      gap: 8px;
+    }
+    .float-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+    .float-pill.dark {
+      background: var(--dark);
+      color: #ffffff;
+      border-color: var(--dark);
+    }
+
+    /* State Views */
     .state-wrapper {
       flex: 1;
       display: flex;
@@ -433,6 +454,7 @@
       justify-content: center;
       padding: 24px 16px;
       width: 100%;
+      background: #ffffff;
     }
 
     .state-card {
@@ -485,12 +507,17 @@
     .footer-brand {
       margin-top: auto;
       text-align: center;
-      padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+      padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
       font-size: 12.5px;
       color: var(--text-muted);
-      background: var(--surface);
+      background: #ffffff;
       border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
+    .footer-brand img { width: 16px; height: 16px; border-radius: 4px; object-fit: contain; }
     .footer-brand strong { color: var(--dark); }
 
     /* Toast */
@@ -515,18 +542,9 @@
       to { opacity: 1; transform: translate(-50%, 0); }
     }
 
-    /* =========================================================================
-       TABLET & DESKTOP FULL-SCREEN RESPONSIVE LAYOUT (>= 860px)
-       ========================================================================= */
     @media (min-width: 860px) {
-      .hero-banner {
-        height: 220px;
-      }
-
-      .hero-topbar {
-        padding: 20px 32px;
-      }
-
+      .hero-banner { height: 220px; }
+      .hero-topbar { padding: 20px 32px; }
       .profile-layout {
         max-width: 1120px;
         margin: -94px auto 0;
@@ -539,7 +557,6 @@
         gap: 24px;
         align-items: start;
       }
-
       .identity-card {
         position: sticky;
         top: 24px;
@@ -549,20 +566,9 @@
         border: 1px solid rgba(226, 232, 240, 0.9);
         box-shadow: var(--shadow-lg);
       }
-
-      .avatar-wrap {
-        margin-top: -56px;
-      }
-
-      .biz-logo {
-        width: 120px;
-        height: 120px;
-      }
-
-      .details-stack {
-        gap: 20px;
-      }
-
+      .avatar-wrap { margin-top: -56px; }
+      .biz-logo { width: 120px; height: 120px; }
+      .details-stack { gap: 20px; }
       .detail-card {
         background: var(--surface);
         border-radius: 24px;
@@ -570,12 +576,7 @@
         border: 1px solid rgba(226, 232, 240, 0.9);
         box-shadow: var(--shadow-sm);
       }
-
-      .footer-brand {
-        background: transparent;
-        border-top: none;
-        padding: 16px 24px 28px;
-      }
+      .footer-brand { background: #ffffff; border-top: 1px solid var(--border); padding: 16px 24px 22px; }
     }
 
     @media (max-width: 360px) {
@@ -622,12 +623,26 @@
       </div>
     </section>
 
-    <!-- ACTIVE BUSINESS PROFILE -->
+    <!-- CUSTOM PURCHASED/ACTIVATED THEME VIEW -->
+    <section id="customThemeShell" class="custom-theme-shell hidden">
+      <div class="theme-float-bar">
+        <button id="themeSaveContactBtn" type="button" class="float-pill dark">Save Contact</button>
+        <button id="themeShareBtn" type="button" class="float-pill">Share</button>
+      </div>
+      <iframe
+        id="customThemeFrame"
+        class="custom-theme-frame"
+        title="Business Profile Theme"
+        sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
+      ></iframe>
+    </section>
+
+    <!-- DEFAULT BUILT-IN BUSINESS PROFILE -->
     <article id="profileCard" class="profile-shell hidden">
       <header class="hero-banner">
         <div class="hero-topbar">
           <div class="hero-brand">
-            <span class="brand-dot"></span>
+            <img src="favicon.png" alt="Logo" class="brand-icon" onerror="this.style.display='none'" />
             <span>RGS QR CONNECT</span>
           </div>
           <button id="topShareBtn" type="button" class="pill-btn">
@@ -644,7 +659,6 @@
       </header>
 
       <div class="profile-layout">
-        <!-- Left / Top Identity Card -->
         <aside class="identity-card">
           <div class="avatar-wrap" id="avatarWrap"></div>
 
@@ -676,7 +690,6 @@
           </div>
         </aside>
 
-        <!-- Right / Bottom Details Stack -->
         <div class="details-stack">
           <section id="aboutSection" class="detail-card hidden">
             <div class="section-title">About Business</div>
@@ -697,16 +710,14 @@
     </article>
 
     <footer class="footer-brand">
-      Powered by <strong>RGS QR CONNECT</strong>
+      <img src="favicon.png" alt="" onerror="this.style.display='none'" />
+      <span>Powered by <strong>RGS QR CONNECT</strong></span>
     </footer>
   </div>
 
   <div id="toastEl" class="toast hidden"></div>
 
   <script>
-    // =========================================================================
-    // CONFIGURATION
-    // =========================================================================
     const API_URL = "https://script.google.com/macros/s/AKfycbzWmhqGehJTtFXuRY_QvCePrbGThkUXaYPDJKvdr7kuVThvex2WEfg7VJ9CUwN4NOav/exec";
     let currentBusiness = null;
 
@@ -725,6 +736,18 @@
         return;
       }
       loadBusinessProfile(slug);
+    });
+
+    // Listen for theme iframe helper actions
+    window.addEventListener("message", async (event) => {
+      if (!currentBusiness || !event.data || typeof event.data !== "object") return;
+      if (event.data.type === "RGS_SAVE_CONTACT") downloadVCard(currentBusiness);
+      else if (event.data.type === "RGS_COPY_LINK") {
+        await copyToClipboard(window.location.href);
+        showToast("Profile link copied!");
+      } else if (event.data.type === "RGS_SHARE") {
+        await shareCurrentProfile(currentBusiness);
+      }
     });
 
     function extractSlugFromUrl() {
@@ -772,10 +795,100 @@
         }
 
         currentBusiness = biz;
-        renderActiveProfile(biz);
+        if (biz.activeTheme && biz.activeTheme.htmlCode) {
+          renderCustomTheme(biz, biz.activeTheme);
+        } else {
+          renderActiveProfile(biz);
+        }
       } catch (err) {
         showErrorState("Connection Error", "Could not load business profile right now. Please try again.");
       }
+    }
+
+    function renderCustomTheme(b, theme) {
+      document.getElementById("loadingState").classList.add("hidden");
+      document.getElementById("customThemeShell").classList.remove("hidden");
+      document.title = `${b.businessName || "Business Profile"} — RGS QR CONNECT`;
+
+      const logoUrls = resolveLogoUrls(b.logoUrl);
+      const resolvedLogo = logoUrls.length ? logoUrls[0] : "";
+      const hrsText = formatHoursText(b.openingHours);
+      const soc = (b.socialLinks && typeof b.socialLinks === "object") ? b.socialLinks : {};
+      const validMobile = cleanPhoneLink(b.mobile);
+      const waDigits = digitsOnly(b.whatsapp || validMobile);
+      const mapHref = safeUrl(b.mapsLink);
+
+      const replacements = {
+        businessId: esc(b.businessId || ""),
+        slug: esc(b.slug || ""),
+        businessName: esc(b.businessName || ""),
+        ownerName: esc(b.ownerName || ""),
+        category: esc(b.category || ""),
+        mobile: esc(b.mobile || ""),
+        telHref: validMobile ? `tel:${esc(validMobile)}` : "#",
+        whatsapp: esc(b.whatsapp || b.mobile || ""),
+        whatsappUrl: waDigits.length >= 7 ? `https://wa.me/${waDigits}` : "#",
+        email: esc(b.email || ""),
+        address: esc(b.address || ""),
+        mapsLink: esc(mapHref || "#"),
+        openingHours: esc(hrsText),
+        description: esc(b.description || ""),
+        logoUrl: esc(resolvedLogo),
+        website: esc(safeUrl(soc.website) || ""),
+        instagram: esc(safeUrl(soc.instagram) || ""),
+        facebook: esc(safeUrl(soc.facebook) || ""),
+        youtube: esc(safeUrl(soc.youtube) || ""),
+        linkedin: esc(safeUrl(soc.linkedin) || ""),
+        twitter: esc(safeUrl(soc.twitter) || ""),
+        profileUrl: esc(window.location.href)
+      };
+
+      let compiledHtml = String(theme.htmlCode || "");
+      Object.keys(replacements).forEach((k) => {
+        compiledHtml = compiledHtml.replace(new RegExp(`\\{\\{\\s*${k}\\s*\\}\\}`, "g"), replacements[k]);
+      });
+
+      const safeBizPayload = JSON.stringify({
+        businessId: b.businessId,
+        slug: b.slug,
+        businessName: b.businessName,
+        ownerName: b.ownerName,
+        category: b.category,
+        mobile: b.mobile,
+        whatsapp: b.whatsapp,
+        email: b.email,
+        address: b.address,
+        mapsLink: mapHref,
+        openingHours: b.openingHours,
+        description: b.description,
+        logoUrl: resolvedLogo,
+        socialLinks: soc,
+        profileUrl: window.location.href
+      }).replace(/</g, "\\u003c");
+
+      const safeJs = String(theme.jsCode || "").replace(/<\/script>/gi, "<\\/script>");
+      const doc = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>${theme.cssCode || ""}</style>
+</head>
+<body>
+  ${compiledHtml}
+  <script>
+    window.RGS_BUSINESS = ${safeBizPayload};
+    window.rgsSaveContact = function(){ parent.postMessage({ type: 'RGS_SAVE_CONTACT' }, '*'); };
+    window.rgsCopyLink = function(){ parent.postMessage({ type: 'RGS_COPY_LINK' }, '*'); };
+    window.rgsShareProfile = function(){ parent.postMessage({ type: 'RGS_SHARE' }, '*'); };
+  <\/script>
+  <script>${safeJs}<\/script>
+</body>
+</html>`;
+
+      document.getElementById("customThemeFrame").srcdoc = doc;
+      document.getElementById("themeSaveContactBtn").addEventListener("click", () => downloadVCard(b));
+      document.getElementById("themeShareBtn").addEventListener("click", () => shareCurrentProfile(b));
     }
 
     function renderActiveProfile(b) {
@@ -783,7 +896,6 @@
       document.getElementById("profileCard").classList.remove("hidden");
       document.title = `${b.businessName || "Business Profile"} — RGS QR CONNECT`;
 
-      // Avatar / Logo (supports Google Drive sharing links + direct image URLs)
       renderLogoInto(document.getElementById("avatarWrap"), b.logoUrl, b.businessName, "biz-logo", true);
 
       document.getElementById("bizName").textContent = b.businessName || "";
@@ -795,14 +907,12 @@
         ownerEl.classList.add("hidden");
       }
 
-      // Strictly validate all contact/location links before rendering
       const validMobile = cleanPhoneLink(b.mobile);
       const validMobileDigits = digitsOnly(validMobile);
       const waDigits = digitsOnly(b.whatsapp || (validMobileDigits.length >= 7 ? validMobile : ""));
-      const mapHref = safeUrl(b.mapsLink); // Never guess a map URL if mapsLink is not provided
+      const mapHref = safeUrl(b.mapsLink);
       const validEmail = isValidEmail(b.email) ? String(b.email).trim() : "";
 
-      // Quick Actions
       const actions = [];
       if (validMobileDigits.length >= 5) {
         actions.push(`<a class="action-tile call" href="tel:${esc(validMobile)}">${ICONS.phone}<span>Call</span></a>`);
@@ -826,13 +936,11 @@
         quickGrid.classList.add("hidden");
       }
 
-      // About Section
       if (b.description && String(b.description).trim()) {
         document.getElementById("aboutSection").classList.remove("hidden");
         document.getElementById("bizDescription").textContent = b.description;
       }
 
-      // Details List
       const details = [];
       if (validMobileDigits.length >= 5) {
         details.push(buildInfoRow(ICONS.phone, "Mobile", `<a href="tel:${esc(validMobile)}">${esc(b.mobile)}</a>`));
@@ -844,13 +952,9 @@
       if (validEmail) {
         details.push(buildInfoRow(ICONS.email, "Email", `<a href="mailto:${esc(validEmail)}">${esc(validEmail)}</a>`));
       }
-      if (b.openingHours) {
-        const hrsText = typeof b.openingHours === "object"
-          ? Object.entries(b.openingHours).filter(([, v]) => String(v || "").trim()).map(([k, v]) => `${k}: ${v}`).join(" | ")
-          : String(b.openingHours);
-        if (hrsText.trim()) {
-          details.push(buildInfoRow(ICONS.clock, "Opening Hours", esc(hrsText)));
-        }
+      const hrsText = formatHoursText(b.openingHours);
+      if (hrsText) {
+        details.push(buildInfoRow(ICONS.clock, "Opening Hours", esc(hrsText)));
       }
       if (b.address && String(b.address).trim()) {
         const addrHtml = mapHref
@@ -867,7 +971,6 @@
         document.getElementById("contactSection").classList.add("hidden");
       }
 
-      // Social Links
       const soc = b.socialLinks && typeof b.socialLinks === "object" ? b.socialLinks : {};
       const socMeta = {
         website: { label: "Website", icon: "🌐" },
@@ -891,26 +994,27 @@
         document.getElementById("socialLinksGrid").innerHTML = socChips.join("");
       }
 
-      // Bind Share, Copy & Save Contact
       document.getElementById("saveContactBtn").addEventListener("click", () => downloadVCard(b));
       document.getElementById("copyLinkBtn").addEventListener("click", async () => {
         await copyToClipboard(window.location.href);
         showToast("Profile link copied!");
       });
-      document.getElementById("topShareBtn").addEventListener("click", async () => {
-        if (navigator.share) {
-          try {
-            await navigator.share({
-              title: b.businessName || "Business Profile",
-              text: `Check out ${b.businessName || "this business"} on RGS QR CONNECT`,
-              url: window.location.href
-            });
-            return;
-          } catch (ignore) {}
-        }
-        await copyToClipboard(window.location.href);
-        showToast("Profile link copied!");
-      });
+      document.getElementById("topShareBtn").addEventListener("click", () => shareCurrentProfile(b));
+    }
+
+    async function shareCurrentProfile(b) {
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: b.businessName || "Business Profile",
+            text: `Check out ${b.businessName || "this business"} on RGS QR CONNECT`,
+            url: window.location.href
+          });
+          return;
+        } catch (ignore) {}
+      }
+      await copyToClipboard(window.location.href);
+      showToast("Profile link copied!");
     }
 
     function showUnavailableState(biz) {
@@ -936,8 +1040,13 @@
     }
 
     // =========================================================================
-    // GOOGLE DRIVE & IMAGE LOGO RESOLVER
+    // GOOGLE DRIVE, DATA URI & IMAGE LOGO RESOLVER
     // =========================================================================
+    function safeLogoDataUri(url) {
+      const s = String(url || "").trim();
+      return /^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/i.test(s) ? s : "";
+    }
+
     function extractGoogleDriveId(url) {
       const s = String(url || "").trim();
       if (!s) return "";
@@ -959,6 +1068,9 @@
     }
 
     function resolveLogoUrls(rawUrl) {
+      const dataUri = safeLogoDataUri(rawUrl);
+      if (dataUri) return [dataUri];
+
       const valid = safeUrl(rawUrl);
       if (!valid) return [];
 
@@ -1016,6 +1128,17 @@
     // =========================================================================
     // HELPERS
     // =========================================================================
+    function formatHoursText(openingHours) {
+      if (!openingHours) return "";
+      if (typeof openingHours === "object") {
+        return Object.entries(openingHours)
+          .filter(([, v]) => String(v || "").trim())
+          .map(([k, v]) => `${k}: ${v}`)
+          .join(" | ");
+      }
+      return String(openingHours).trim();
+    }
+
     function downloadVCard(b) {
       const website = (b.socialLinks && safeUrl(b.socialLinks.website)) || window.location.href;
       const cleanLine = (val) => String(val || "").replace(/[\r\n]+/g, " ").trim();
