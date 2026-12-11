@@ -2,17 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Super Admin | RGS QR CONNECT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Super Admin — RGS QR CONNECT</title>
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="apple-touch-icon" href="favicon.png" />
+  <meta name="theme-color" content="#ffffff" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --bg: #ffffff;
       --surface: #ffffff;
       --surface-alt: #f8fafc;
+      --surface-hover: #f1f5f9;
       --border: #e2e8f0;
+      --border-strong: #cbd5e1;
       --text: #0f172a;
+      --text-secondary: #334155;
       --muted: #64748b;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
@@ -23,14 +28,19 @@
       --warning-soft: #fef3c7;
       --danger: #dc2626;
       --danger-soft: #fee2e2;
-      --radius: 10px;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
+      --radius: 12px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 20px 45px rgba(15, 23, 42, 0.14);
     }
-    * { box-sizing: border-box; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      width: 100%; min-height: 100%; background: #ffffff; color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      font-size: 14px; line-height: 1.5;
+      font-size: 14px; line-height: 1.5; overflow-x: hidden;
     }
     button, input, select, textarea { font-family: inherit; font-size: 14px; }
     a { color: var(--primary); text-decoration: none; }
@@ -39,188 +49,290 @@
 
     /* Auth Screen */
     .auth-wrap {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center;
-      padding: 24px; background: #ffffff;
+      min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+      padding: 20px; background: #ffffff;
     }
     .auth-card {
-      width: 100%; max-width: 420px; background: #ffffff; border: 1px solid var(--border);
-      border-radius: 14px; padding: 32px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      width: 100%; max-width: 430px; background: #ffffff; border: 1px solid var(--border);
+      border-radius: 18px; padding: 34px 28px; box-shadow: 0 18px 40px rgba(15, 23, 42, 0.07);
     }
     .brand-row { display: flex; align-items: center; gap: 12px; }
-    .brand-logo { width: 38px; height: 38px; object-fit: contain; border-radius: 8px; border: 1px solid var(--border); background: #fff; padding: 2px; }
-    .brand-title { font-weight: 700; font-size: 17px; color: var(--text); }
-    .brand-sub { font-size: 12px; color: var(--muted); }
+    .brand-logo {
+      width: 40px; height: 40px; object-fit: contain; border-radius: 10px;
+      border: 1px solid var(--border); background: #fff; padding: 3px; flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 16px; color: var(--text); letter-spacing: -0.01em; }
+    .brand-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
 
-    /* App Layout */
-    .app-shell { display: flex; min-height: 100vh; background: #ffffff; }
+    .api-pill {
+      display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 600;
+      padding: 5px 11px; border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+    .dot.online { background: var(--success); box-shadow: 0 0 6px rgba(22, 163, 74, 0.45); }
+    .dot.offline { background: var(--danger); }
+
+    /* App Shell */
+    .app-shell { display: flex; min-height: 100dvh; background: #ffffff; }
     .sidebar {
-      width: 252px; background: #ffffff; border-right: 1px solid var(--border);
-      display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 40;
+      width: 264px; background: #ffffff; border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 45;
       transition: transform 0.2s ease;
     }
-    .sidebar-header { padding: 18px 18px 14px; border-bottom: 1px solid var(--border); }
-    .nav-list { flex: 1; overflow-y: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 3px; }
-    .nav-section { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 12px 10px 4px; }
+    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); z-index: 40; }
+    .sidebar-header { padding: 18px 18px 15px; border-bottom: 1px solid var(--border); }
+    .nav-list { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 3px; }
+    .nav-section {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: #94a3b8; padding: 14px 10px 5px;
+    }
     .nav-btn {
       display: flex; align-items: center; justify-content: space-between; width: 100%;
-      padding: 9px 12px; border: none; background: transparent; color: #334155;
-      border-radius: 8px; cursor: pointer; text-align: left; font-weight: 500;
+      padding: 9px 12px; border: none; background: transparent; color: var(--text-secondary);
+      border-radius: 9px; cursor: pointer; text-align: left; font-weight: 500; font-size: 13.5px;
+      transition: all 0.14s ease;
     }
+    .nav-btn-left { display: flex; align-items: center; gap: 10px; }
+    .nav-btn svg { width: 17px; height: 17px; opacity: 0.78; flex-shrink: 0; }
     .nav-btn:hover { background: var(--surface-alt); color: var(--text); }
-    .nav-btn.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
-    .nav-badge { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--warning-soft); color: var(--warning); font-weight: 700; }
-    .sidebar-footer { padding: 12px 14px; border-top: 1px solid var(--border); background: #ffffff; }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+    .nav-btn.active svg { opacity: 1; color: var(--primary); }
+    .nav-badge {
+      font-size: 11px; padding: 1px 7px; border-radius: 999px;
+      background: var(--warning-soft); color: var(--warning); font-weight: 700;
+    }
+    .sidebar-footer { padding: 14px 16px; border-top: 1px solid var(--border); background: #ffffff; }
 
-    .main-area { flex: 1; margin-left: 252px; display: flex; flex-direction: column; min-width: 0; background: #ffffff; }
+    .main-wrap { flex: 1; margin-left: 264px; display: flex; flex-direction: column; min-width: 0; background: #ffffff; }
     .topbar {
-      position: sticky; top: 0; z-index: 30; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(6px);
-      border-bottom: 1px solid var(--border); padding: 12px 24px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      position: sticky; top: 0; z-index: 30; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); padding: 12px 26px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
     }
     .topbar-left { display: flex; align-items: center; gap: 12px; }
-    .mobile-menu-btn { display: none; border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
-    .page-title { font-size: 18px; font-weight: 700; margin: 0; }
-    .content { padding: 24px; max-width: 1400px; width: 100%; margin: 0 auto; }
+    .mobile-menu-btn { display: none; }
+    .page-title { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+    .content { padding: 24px 26px 40px; max-width: 1440px; width: 100%; margin: 0 auto; }
 
-    /* Components */
+    /* Cards & Stats */
     .card {
       background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 18px; box-shadow: var(--shadow); margin-bottom: 18px;
+      padding: 20px; box-shadow: var(--shadow-xs); margin-bottom: 20px;
     }
-    .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-    .card-title { font-size: 15px; font-weight: 700; margin: 0; }
+    .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--text); }
+    .card-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 
-    .grid { display: grid; gap: 14px; }
-    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
-    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+    .grid { display: grid; gap: 16px; }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
 
     .stat-card {
       background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 16px; box-shadow: var(--shadow);
+      padding: 18px; box-shadow: var(--shadow-xs); display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      transition: transform 0.14s, box-shadow 0.14s;
     }
-    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
-    .stat-value { font-size: 26px; font-weight: 700; margin: 6px 0 2px; color: var(--text); }
+    .stat-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-value { font-size: 27px; font-weight: 800; margin: 5px 0 3px; color: var(--text); letter-spacing: -0.02em; }
     .stat-sub { font-size: 12px; color: var(--muted); }
+    .stat-icon {
+      width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .stat-icon.blue { background: var(--primary-soft); color: var(--primary); }
+    .stat-icon.green { background: var(--success-soft); color: var(--success); }
+    .stat-icon.amber { background: var(--warning-soft); color: var(--warning); }
+    .stat-icon.indigo { background: var(--indigo-soft); color: var(--indigo); }
 
+    /* Buttons */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
-      background: #ffffff; color: var(--text); font-weight: 600; cursor: pointer; transition: all 0.15s;
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: #ffffff; color: var(--text); font-weight: 600; font-size: 13px;
+      cursor: pointer; transition: all 0.14s; white-space: nowrap;
     }
-    .btn:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn:hover:not(:disabled) { background: var(--surface-alt); border-color: #94a3b8; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
     .btn-success { background: var(--success); border-color: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #15803d; }
+    .btn-warning { background: var(--warning); border-color: var(--warning); color: #ffffff; }
     .btn-danger { background: var(--danger); border-color: var(--danger); color: #ffffff; }
-    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
-    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+    .btn-ghost { border-color: transparent; background: transparent; color: var(--muted); }
+    .btn-ghost:hover:not(:disabled) { background: var(--surface-alt); color: var(--text); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
+    /* Forms */
     .form-group { margin-bottom: 14px; }
-    .form-label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+    .form-hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
     .form-control {
-      width: 100%; padding: 8px 11px; border: 1px solid #cbd5e1; border-radius: 8px;
-      background: #ffffff; color: var(--text); outline: none;
+      width: 100%; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 8px;
+      background: #ffffff; color: var(--text); outline: none; transition: border 0.14s, box-shadow 0.14s;
     }
     .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
-    textarea.form-control { min-height: 90px; resize: vertical; }
+    .form-control:disabled { background: var(--surface-alt); color: var(--muted); }
+    textarea.form-control { min-height: 86px; resize: vertical; }
     .code-area { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; min-height: 150px; }
 
-    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-    .toolbar-left { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pwd-wrap { position: relative; display: flex; align-items: center; }
+    .pwd-wrap .form-control { padding-right: 64px; }
+    .pwd-toggle {
+      position: absolute; right: 8px; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
 
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .toolbar-left { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
-    th { background: var(--surface-alt); font-size: 12px; font-weight: 700; color: #475569; white-space: nowrap; }
+    th, td { padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th {
+      background: var(--surface-alt); font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--muted); white-space: nowrap;
+    }
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: #f8fafc; }
 
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .thumb {
+      width: 36px; height: 36px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border);
+      background: var(--primary-soft); color: var(--primary); display: inline-flex; align-items: center;
+      justify-content: center; font-weight: 700; font-size: 12px; flex-shrink: 0;
+    }
+    .flex-row { display: flex; align-items: center; gap: 10px; }
+
+    .badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
     .badge-active, .badge-approved, .badge-paid, .badge-sent { background: var(--success-soft); color: var(--success); }
     .badge-inactive, .badge-pending { background: var(--warning-soft); color: var(--warning); }
     .badge-blocked, .badge-rejected, .badge-failed, .badge-removed { background: var(--danger-soft); color: var(--danger); }
     .badge-neutral { background: #f1f5f9; color: #475569; }
 
-    /* Charts */
-    .bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 150px; padding-top: 18px; }
-    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 18px; height: 100%; justify-content: flex-end; }
-    .bar-fill { width: 100%; max-width: 28px; background: var(--primary); border-radius: 4px 4px 0 0; min-height: 2px; transition: height 0.2s; }
-    .bar-val { font-size: 10px; color: var(--muted); }
-    .bar-lbl { font-size: 10px; color: var(--muted); white-space: nowrap; }
-    .kv-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
-    .kv-row:last-child { border-bottom: none; }
+    /* Charts & Breakdowns */
+    .svg-chart-wrap { width: 100%; overflow-x: auto; }
+    .bar-row { margin-bottom: 11px; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+    .bar-track { height: 8px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
 
-    /* Modal */
+    /* Tabs */
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 16px; padding-bottom: 12px; }
+    .tab-btn { border: 1px solid var(--border); background: #fff; padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--text-secondary); }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Theme Cards */
+    .theme-card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: #fff;
+      display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow-xs);
+    }
+    .theme-thumb { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); }
+
+    /* Logo Upload */
+    .logo-upload-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .logo-preview-img { width: 48px; height: 48px; border-radius: 10px; border: 1px solid var(--border); object-fit: cover; display: none; }
+
+    /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 60;
-      display: flex; align-items: center; justify-content: center; padding: 16px;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 70;
+      display: flex; align-items: center; justify-content: center; padding: 14px; overflow: hidden;
     }
     .modal {
-      width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto;
-      background: #ffffff; border-radius: 12px; border: 1px solid var(--border);
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+      width: 100%; max-width: 720px; max-height: 92dvh; background: #ffffff;
+      border-radius: 14px; border: 1px solid var(--border); box-shadow: var(--shadow-lg);
+      display: flex; flex-direction: column; overflow: hidden;
     }
+    .modal-sm { max-width: 480px; }
     .modal-lg { max-width: 960px; }
-    .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: #fff; z-index: 2; }
-    .modal-title { font-size: 16px; font-weight: 700; margin: 0; }
-    .modal-body { padding: 20px; }
-    .modal-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: var(--surface-alt); }
+    .modal-header { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #fff; flex-shrink: 0; }
+    .modal-title { font-size: 16px; font-weight: 700; }
+    .modal > form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+    .modal-body { flex: 1 1 auto; min-height: 0; padding: 20px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .modal-footer { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: var(--surface-alt); flex-shrink: 0; }
+
+    .preview-frame { width: 100%; height: 480px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+    .qr-preview-box {
+      display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px;
+      background: var(--surface-alt); border: 1px dashed var(--border-strong); border-radius: 12px; text-align: center;
+    }
+    #qrCodeContainer, #rgsAdminQrBox { padding: 12px; background: #fff; border-radius: 12px; border: 1px solid var(--border); display: inline-block; }
+
+    .box-panel { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+    .empty-state { padding: 28px 16px; text-align: center; color: var(--muted); font-size: 13px; }
 
     /* Toast */
-    .toast-box { position: fixed; right: 18px; bottom: 18px; z-index: 90; display: flex; flex-direction: column; gap: 8px; max-width: 360px; }
-    .toast { padding: 11px 14px; border-radius: 8px; color: #fff; font-size: 13px; font-weight: 500; box-shadow: 0 8px 24px rgba(15,23,42,0.18); }
+    .toast-container { position: fixed; right: 18px; bottom: 18px; z-index: 100; display: flex; flex-direction: column; gap: 8px; max-width: 380px; pointer-events: none; }
+    .toast { pointer-events: auto; padding: 12px 16px; border-radius: 10px; color: #fff; font-size: 13px; font-weight: 600; box-shadow: var(--shadow-lg); animation: slideIn 0.2s ease; }
     .toast-success { background: #15803d; }
     .toast-error { background: #b91c1c; }
     .toast-info { background: #0f172a; }
+    @keyframes slideIn { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 16px; padding-bottom: 10px; }
-    .tab-btn { border: 1px solid var(--border); background: #fff; padding: 6px 12px; border-radius: 7px; cursor: pointer; font-weight: 600; color: #475569; }
-    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    .preview-frame { width: 100%; height: 480px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
-    .qr-img { width: 200px; height: 200px; border: 1px solid var(--border); border-radius: 10px; padding: 8px; background: #fff; }
-
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
       .sidebar { transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
-      .main-area { margin-left: 0; }
+      .sidebar-backdrop.open { display: block; }
+      .main-wrap { margin-left: 0; }
       .mobile-menu-btn { display: inline-flex; }
+    }
+    @media (max-width: 640px) {
+      .content { padding: 14px; }
+      .topbar { padding: 10px 14px; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .form-control { font-size: 16px; }
+      .toolbar-left { width: 100%; }
+      .toolbar-left > * { width: 100% !important; }
     }
   </style>
 </head>
 <body>
 
-  <!-- LOGIN VIEW -->
-  <div id="loginView" class="auth-wrap">
+  <!-- ================= LOGIN VIEW ================= -->
+  <section id="loginView" class="auth-wrap">
     <div class="auth-card">
-      <div class="brand-row" style="margin-bottom: 22px;">
+      <div class="brand-row" style="margin-bottom: 14px;">
         <img src="favicon.png" alt="Logo" class="brand-logo" onerror="this.style.display='none'" />
         <div>
           <div class="brand-title">RGS QR CONNECT</div>
-          <div class="brand-sub">Super Admin Control Panel</div>
+          <div class="brand-sub">Super Admin Control Center</div>
         </div>
       </div>
+
+      <div style="margin-bottom:20px;">
+        <span class="api-pill"><span id="loginApiDot" class="dot"></span><span id="loginApiText">Checking API...</span></span>
+      </div>
+
       <form id="loginForm">
         <div class="form-group">
           <label class="form-label">Super Admin Email</label>
-          <input type="email" id="loginEmail" class="form-control" placeholder="admin@example.com" required />
+          <input type="email" id="loginEmail" class="form-control" placeholder="admin@company.com" autocomplete="username" required />
         </div>
         <div class="form-group">
           <label class="form-label">Password</label>
-          <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required />
+          <div class="pwd-wrap">
+            <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" autocomplete="current-password" required />
+            <button type="button" class="pwd-toggle" onclick="togglePwd('loginPassword', this)">Show</button>
+          </div>
         </div>
-        <button type="submit" id="loginBtn" class="btn btn-primary" style="width:100%; padding:10px;">Sign In</button>
+        <button type="submit" id="loginBtn" class="btn btn-primary" style="width:100%; padding:11px; margin-top:4px;">Sign In to Admin Panel</button>
       </form>
-      <div style="margin-top:14px; text-align:center;">
-        <button type="button" class="btn btn-sm" onclick="openBootstrapModal()">First-Time Super Admin Bootstrap</button>
+
+      <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border); text-align:center;">
+        <button type="button" class="btn btn-sm btn-ghost" onclick="openBootstrapModal()">First-Time Super Admin Setup</button>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- APP SHELL -->
+  <!-- ================= APP SHELL ================= -->
   <div id="appShell" class="app-shell hidden">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-header">
         <div class="brand-row">
@@ -231,71 +343,112 @@
           </div>
         </div>
       </div>
-      <div class="nav-list">
+
+      <nav class="sidebar-nav">
         <div class="nav-section">Overview</div>
-        <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
-        <button class="nav-btn" data-tab="analytics" onclick="switchTab('analytics')">Platform Analytics</button>
+        <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Dashboard</span>
+          </span>
+        </button>
+        <button class="nav-btn" data-tab="analytics" onclick="switchTab('analytics')">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+            <span>Platform Analytics</span>
+          </span>
+        </button>
 
-        <div class="nav-section">Management</div>
-        <button class="nav-btn" data-tab="agents" onclick="switchTab('agents')">Agents</button>
-        <button class="nav-btn" data-tab="businesses" onclick="switchTab('businesses')">Businesses</button>
+        <div class="nav-section">Directory</div>
+        <button class="nav-btn" data-tab="agents" onclick="switchTab('agents')">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Agents</span>
+          </span>
+        </button>
+        <button class="nav-btn" data-tab="businesses" onclick="switchTab('businesses')">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+            <span>Businesses</span>
+          </span>
+        </button>
 
-        <div class="nav-section">Theme Marketplace</div>
+        <div class="nav-section">Marketplace</div>
         <button class="nav-btn" data-tab="themes" onclick="switchTab('themes')">
-          <span>Themes & Approvals</span>
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            <span>Themes & Approvals</span>
+          </span>
           <span id="pendingThemesBadge" class="nav-badge hidden">0</span>
         </button>
-        <button class="nav-btn" data-tab="purchases" onclick="switchTab('purchases')">Theme Purchases</button>
+        <button class="nav-btn" data-tab="purchases" onclick="switchTab('purchases')">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span>Theme Purchases</span>
+          </span>
+        </button>
 
         <div class="nav-section">System</div>
-        <button class="nav-btn" data-tab="logs" onclick="switchTab('logs')">Activity & Email Logs</button>
-        <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">Settings & RGS Bank</button>
-      </div>
+        <button class="nav-btn" data-tab="logs" onclick="switchTab('logs')">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Activity & Email Logs</span>
+          </span>
+        </button>
+        <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings & RGS Bank</span>
+          </span>
+        </button>
+      </nav>
+
       <div class="sidebar-footer">
-        <div style="font-weight:600; font-size:13px;" id="adminNameLabel">Super Admin</div>
-        <div style="font-size:12px; color:var(--muted); margin-bottom:10px; word-break:break-all;" id="adminEmailLabel"></div>
-        <button class="btn btn-sm" style="width:100%;" onclick="logout()">Sign Out</button>
+        <div style="font-weight:700; font-size:13px;" id="adminNameLabel">Super Admin</div>
+        <div style="font-size:11.5px; color:var(--muted); margin-bottom:10px; word-break:break-all;" id="adminEmailLabel"></div>
+        <button class="btn btn-sm btn-danger" style="width:100%;" onclick="logout()">Sign Out</button>
       </div>
     </aside>
 
-    <div class="main-area">
+    <div class="main-wrap">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="mobile-menu-btn" onclick="toggleSidebar()">Menu</button>
+          <button class="btn btn-sm mobile-menu-btn" onclick="toggleSidebar(true)">☰ Menu</button>
           <h1 class="page-title" id="pageTitle">Dashboard</h1>
         </div>
         <div class="btn-group">
-          <span id="apiStatusPill" class="badge badge-neutral">Checking API...</span>
-          <button class="btn btn-sm" onclick="refreshCurrentTab()">Refresh</button>
+          <span id="apiStatusPill" class="api-pill"><span id="topApiDot" class="dot"></span><span id="topApiText">Checking...</span></span>
+          <button class="btn btn-sm btn-primary" onclick="openBusinessModal()">+ Business</button>
+          <button class="btn btn-sm" onclick="refreshCurrentTab()">↻ Refresh</button>
         </div>
       </header>
 
       <main class="content">
         <!-- TAB: DASHBOARD -->
         <section id="tab-dashboard" class="tab-panel">
-          <div class="grid grid-4" id="dashStatsGrid"></div>
-          <div class="grid grid-2" style="margin-top:16px;">
+          <div class="grid grid-4" id="dashStatsGrid" style="margin-bottom:20px;"></div>
+          <div class="grid grid-2">
             <div class="card">
-              <div class="card-header"><h3 class="card-title">14-Day Scan Trend</h3></div>
-              <div id="dashScanTrend" class="bar-chart"></div>
+              <div class="card-header"><div><h3 class="card-title">14-Day QR Scan Trend</h3><div class="card-sub">Daily scan activity across all businesses</div></div></div>
+              <div id="dashScanTrend" class="svg-chart-wrap"></div>
             </div>
             <div class="card">
-              <div class="card-header"><h3 class="card-title">Device Breakdown</h3></div>
+              <div class="card-header"><div><h3 class="card-title">Scanner Devices</h3><div class="card-sub">Distribution by device category</div></div></div>
               <div id="dashDeviceBreakdown"></div>
             </div>
           </div>
           <div class="grid grid-2">
             <div class="card">
-              <div class="card-header"><h3 class="card-title">Top Businesses</h3></div>
+              <div class="card-header"><h3 class="card-title">Top Performing Businesses</h3><button class="btn btn-sm" onclick="switchTab('businesses')">View All →</button></div>
               <div class="table-wrap" id="dashTopBusinesses"></div>
             </div>
             <div class="card">
-              <div class="card-header"><h3 class="card-title">Top Agents</h3></div>
+              <div class="card-header"><h3 class="card-title">Top Agents</h3><button class="btn btn-sm" onclick="switchTab('agents')">View All →</button></div>
               <div class="table-wrap" id="dashTopAgents"></div>
             </div>
           </div>
           <div class="card">
-            <div class="card-header"><h3 class="card-title">Recent Activity</h3></div>
+            <div class="card-header"><h3 class="card-title">Recent Platform Activity</h3><button class="btn btn-sm" onclick="switchTab('logs')">All Logs →</button></div>
             <div class="table-wrap" id="dashRecentActivity"></div>
           </div>
         </section>
@@ -309,18 +462,21 @@
                   <option value="7">Last 7 Days</option>
                   <option value="30" selected>Last 30 Days</option>
                   <option value="90">Last 90 Days</option>
+                  <option value="365">Last 365 Days</option>
                 </select>
                 <select id="anAgentFilter" class="form-control" style="width:auto;"><option value="">All Agents</option></select>
+                <select id="anBizFilter" class="form-control" style="width:auto;"><option value="">All Businesses</option></select>
                 <input type="date" id="anStartDate" class="form-control" style="width:auto;" />
                 <input type="date" id="anEndDate" class="form-control" style="width:auto;" />
                 <button class="btn btn-primary" onclick="loadAnalytics()">Apply</button>
               </div>
+              <button class="btn" onclick="exportAnalyticsCsv()">Export CSV</button>
             </div>
             <div class="grid grid-4" id="anSummaryGrid"></div>
           </div>
           <div class="grid grid-2">
-            <div class="card"><div class="card-header"><h3 class="card-title">Daily Scan Trend</h3></div><div id="anTrendChart" class="bar-chart"></div></div>
-            <div class="card"><div class="card-header"><h3 class="card-title">OS & Browser Breakdown</h3></div><div id="anOsBrowser"></div></div>
+            <div class="card"><div class="card-header"><h3 class="card-title">Daily Scan Trend</h3></div><div id="anTrendChart" class="svg-chart-wrap"></div></div>
+            <div class="card"><div class="card-header"><h3 class="card-title">Devices, OS & Browsers</h3></div><div id="anOsBrowser"></div></div>
           </div>
           <div class="grid grid-2">
             <div class="card"><div class="card-header"><h3 class="card-title">Business-Wise Scans</h3></div><div class="table-wrap" id="anBizTable"></div></div>
@@ -331,17 +487,18 @@
         <!-- TAB: AGENTS -->
         <section id="tab-agents" class="tab-panel hidden">
           <div class="card">
+            <div class="card-header">
+              <div><h3 class="card-title">Agents Directory</h3><div class="card-sub">Create, monitor, inspect, block, or reassign agent accounts</div></div>
+              <button class="btn btn-primary" onclick="openAgentModal()">+ Create Agent</button>
+            </div>
             <div class="toolbar">
               <div class="toolbar-left">
-                <input type="text" id="agentSearch" class="form-control" style="width:240px;" placeholder="Search agent name, email, ID..." onkeyup="if(event.key==='Enter')loadAgents()" />
+                <input type="text" id="agentSearch" class="form-control" style="width:260px;" placeholder="Search agent name, email, phone, ID..." onkeyup="if(event.key==='Enter')loadAgents()" />
                 <select id="agentStatusFilter" class="form-control" style="width:auto;" onchange="loadAgents()">
-                  <option value="">All Status</option>
-                  <option value="active">Active</option>
-                  <option value="blocked">Blocked</option>
+                  <option value="">All Status</option><option value="active">Active</option><option value="blocked">Blocked</option>
                 </select>
                 <button class="btn" onclick="loadAgents()">Search</button>
               </div>
-              <button class="btn btn-primary" onclick="openAgentModal()">+ Create Agent</button>
             </div>
             <div class="table-wrap" id="agentsTableWrap"></div>
           </div>
@@ -350,20 +507,21 @@
         <!-- TAB: BUSINESSES -->
         <section id="tab-businesses" class="tab-panel hidden">
           <div class="card">
+            <div class="card-header">
+              <div><h3 class="card-title">Businesses Directory</h3><div class="card-sub">Manage QR profiles, permanent links, themes, and scan telemetry</div></div>
+              <button class="btn btn-primary" onclick="openBusinessModal()">+ Register Business</button>
+            </div>
             <div class="toolbar">
               <div class="toolbar-left">
-                <input type="text" id="bizSearch" class="form-control" style="width:240px;" placeholder="Search business, owner, slug..." onkeyup="if(event.key==='Enter')loadBusinesses()" />
+                <input type="text" id="bizSearch" class="form-control" style="width:240px;" placeholder="Search name, owner, slug, mobile..." onkeyup="if(event.key==='Enter')loadBusinesses()" />
                 <select id="bizStatusFilter" class="form-control" style="width:auto;" onchange="loadBusinesses()">
-                  <option value="">All Status</option>
-                  <option value="active">Active</option>
-                  <option value="inactive">Inactive</option>
+                  <option value="">All Status</option><option value="active">Active</option><option value="inactive">Inactive</option>
                 </select>
-                <select id="bizAgentFilter" class="form-control" style="width:auto;" onchange="loadBusinesses()">
-                  <option value="">All Agents</option>
-                </select>
+                <select id="bizAgentFilter" class="form-control" style="width:auto;" onchange="loadBusinesses()"><option value="">All Agents</option></select>
+                <input type="text" id="bizCatFilter" class="form-control" style="width:150px;" placeholder="Category..." onkeyup="if(event.key==='Enter')loadBusinesses()" />
                 <button class="btn" onclick="loadBusinesses()">Filter</button>
               </div>
-              <button class="btn btn-primary" onclick="openBusinessModal()">+ Register Business</button>
+              <button class="btn" onclick="exportBusinessesCsv()">Export CSV</button>
             </div>
             <div class="table-wrap" id="businessesTableWrap"></div>
           </div>
@@ -372,44 +530,43 @@
         <!-- TAB: THEMES -->
         <section id="tab-themes" class="tab-panel hidden">
           <div class="card">
+            <div class="card-header">
+              <div><h3 class="card-title">Theme Marketplace & Moderation</h3><div class="card-sub">Review agent themes, preview live HTML/CSS/JS designs, and publish official themes</div></div>
+              <button class="btn btn-primary" onclick="openThemeModal()">+ Create Theme</button>
+            </div>
             <div class="toolbar">
               <div class="toolbar-left">
                 <input type="text" id="themeSearch" class="form-control" style="width:220px;" placeholder="Search themes..." onkeyup="if(event.key==='Enter')loadThemes()" />
                 <select id="themeApprovalFilter" class="form-control" style="width:auto;" onchange="loadThemes()">
-                  <option value="">All Approvals</option>
-                  <option value="pending">Pending Approval</option>
-                  <option value="approved">Approved</option>
-                  <option value="rejected">Rejected</option>
+                  <option value="">All Approvals</option><option value="pending">Pending Approval</option><option value="approved">Approved</option><option value="rejected">Rejected</option>
                 </select>
                 <select id="themeStatusFilter" class="form-control" style="width:auto;" onchange="loadThemes()">
-                  <option value="">All Status</option>
-                  <option value="active">Active</option>
-                  <option value="blocked">Blocked</option>
-                  <option value="removed">Removed</option>
+                  <option value="">All Status</option><option value="active">Active</option><option value="blocked">Blocked</option><option value="removed">Removed</option>
                 </select>
                 <button class="btn" onclick="loadThemes()">Filter</button>
               </div>
-              <button class="btn btn-primary" onclick="openThemeModal()">+ Create Theme</button>
+              <button class="btn btn-sm" onclick="document.getElementById('themeApprovalFilter').value='pending';loadThemes()">Show Pending Only</button>
             </div>
             <div class="table-wrap" id="themesTableWrap"></div>
           </div>
         </section>
 
-        <!-- TAB: THEME PURCHASES -->
+        <!-- TAB: PURCHASES -->
         <section id="tab-purchases" class="tab-panel hidden">
           <div class="card">
+            <div class="card-header">
+              <div><h3 class="card-title">Theme Purchases & Orders</h3><div class="card-sub">Track RGS Payments Bank orders, free claims, and verify pending payments</div></div>
+              <button class="btn btn-primary" onclick="openAdminPurchaseModal()">+ Purchase / Assign Theme</button>
+            </div>
             <div class="toolbar">
               <div class="toolbar-left">
                 <select id="purStatusFilter" class="form-control" style="width:auto;" onchange="loadPurchases()">
-                  <option value="">All Purchase Status</option>
-                  <option value="paid">Paid / Verified</option>
-                  <option value="pending">Pending</option>
-                  <option value="failed">Failed</option>
+                  <option value="">All Status</option><option value="paid">Paid / Verified</option><option value="pending">Pending</option><option value="failed">Failed</option>
                 </select>
-                <input type="text" id="purBizFilter" class="form-control" style="width:180px;" placeholder="Filter Business ID..." />
+                <input type="text" id="purBizFilter" class="form-control" style="width:180px;" placeholder="Business ID..." onkeyup="if(event.key==='Enter')loadPurchases()" />
+                <input type="text" id="purThemeFilter" class="form-control" style="width:160px;" placeholder="Theme ID..." onkeyup="if(event.key==='Enter')loadPurchases()" />
                 <button class="btn" onclick="loadPurchases()">Filter</button>
               </div>
-              <button class="btn btn-primary" onclick="openAdminPurchaseModal()">+ Assign / Purchase Theme for Business</button>
             </div>
             <div class="table-wrap" id="purchasesTableWrap"></div>
           </div>
@@ -419,21 +576,22 @@
         <section id="tab-logs" class="tab-panel hidden">
           <div class="card">
             <div class="tabs">
-              <button class="tab-btn active" id="logTabActivity" onclick="switchLogSubTab('activity')">Activity Logs</button>
-              <button class="tab-btn" id="logTabEmail" onclick="switchLogSubTab('email')">Email Logs</button>
+              <button class="tab-btn active" id="logTabActivity" onclick="switchLogSubTab('activity')">Activity Audit Logs</button>
+              <button class="tab-btn" id="logTabEmail" onclick="switchLogSubTab('email')">Email Delivery Logs</button>
             </div>
             <div id="activityLogsPanel">
               <div class="toolbar">
                 <div class="toolbar-left">
-                  <select id="logRoleFilter" class="form-control" style="width:auto;" onchange="loadActivityLogs()">
-                    <option value="">All Roles</option>
-                    <option value="SUPER_ADMIN">SUPER_ADMIN</option>
-                    <option value="AGENT">AGENT</option>
-                    <option value="BUSINESS_OWNER">BUSINESS_OWNER</option>
-                    <option value="SYSTEM">SYSTEM</option>
+                  <select id="logRoleFilter" class="form-control" style="width:auto;" onchange="state.logOffset=0;loadActivityLogs()">
+                    <option value="">All Roles</option><option value="SUPER_ADMIN">SUPER_ADMIN</option><option value="AGENT">AGENT</option><option value="BUSINESS_OWNER">BUSINESS_OWNER</option><option value="SYSTEM">SYSTEM</option>
                   </select>
-                  <input type="text" id="logActionFilter" class="form-control" style="width:200px;" placeholder="Action contains..." />
-                  <button class="btn" onclick="loadActivityLogs()">Filter</button>
+                  <input type="text" id="logActionFilter" class="form-control" style="width:200px;" placeholder="Action contains..." onkeyup="if(event.key==='Enter'){state.logOffset=0;loadActivityLogs();}" />
+                  <button class="btn" onclick="state.logOffset=0;loadActivityLogs()">Filter</button>
+                </div>
+                <div class="btn-group">
+                  <button class="btn btn-sm" id="logPrevBtn" onclick="pageLogs(-1)">← Prev</button>
+                  <span id="logPageInfo" style="font-size:12px;color:var(--muted);"></span>
+                  <button class="btn btn-sm" id="logNextBtn" onclick="pageLogs(1)">Next →</button>
                 </div>
               </div>
               <div class="table-wrap" id="activityLogsWrap"></div>
@@ -441,13 +599,16 @@
             <div id="emailLogsPanel" class="hidden">
               <div class="toolbar">
                 <div class="toolbar-left">
-                  <select id="emailStatusFilter" class="form-control" style="width:auto;" onchange="loadEmailLogs()">
-                    <option value="">All Status</option>
-                    <option value="sent">Sent</option>
-                    <option value="failed">Failed</option>
+                  <select id="emailStatusFilter" class="form-control" style="width:auto;" onchange="state.emailOffset=0;loadEmailLogs()">
+                    <option value="">All Status</option><option value="sent">Sent</option><option value="failed">Failed</option>
                   </select>
-                  <input type="text" id="emailTypeFilter" class="form-control" style="width:200px;" placeholder="Event type..." />
-                  <button class="btn" onclick="loadEmailLogs()">Filter</button>
+                  <input type="text" id="emailTypeFilter" class="form-control" style="width:200px;" placeholder="Event type..." onkeyup="if(event.key==='Enter'){state.emailOffset=0;loadEmailLogs();}" />
+                  <button class="btn" onclick="state.emailOffset=0;loadEmailLogs()">Filter</button>
+                </div>
+                <div class="btn-group">
+                  <button class="btn btn-sm" id="emailPrevBtn" onclick="pageEmailLogs(-1)">← Prev</button>
+                  <span id="emailPageInfo" style="font-size:12px;color:var(--muted);"></span>
+                  <button class="btn btn-sm" id="emailNextBtn" onclick="pageEmailLogs(1)">Next →</button>
                 </div>
               </div>
               <div class="table-wrap" id="emailLogsWrap"></div>
@@ -459,47 +620,54 @@
         <section id="tab-settings" class="tab-panel hidden">
           <div class="grid grid-2">
             <div class="card">
-              <div class="card-header"><h3 class="card-title">Platform & Marketplace Settings</h3></div>
+              <div class="card-header"><div><h3 class="card-title">Platform, Marketplace & Security Settings</h3><div class="card-sub">Changes apply immediately across the backend</div></div></div>
               <form id="settingsForm" onsubmit="saveSettings(event)"></form>
             </div>
             <div>
               <div class="card">
                 <div class="card-header">
-                  <h3 class="card-title">RGS Payments Bank Merchant Connection</h3>
+                  <div><h3 class="card-title">RGS Payments Bank Merchant Session</h3><div class="card-sub">Required to create dynamic QR & instant orders</div></div>
                   <span id="rgsBankConnBadge" class="badge badge-neutral">Checking...</span>
                 </div>
-                <p style="color:var(--muted); font-size:13px; margin-top:0;">
-                  Connect your RGS Payments Bank merchant account (e.g. <strong>RGSSTORE001</strong>) via OTP to enable dynamic QR sessions and instant payments for paid themes.
-                </p>
-                <div class="form-group">
-                  <label class="form-label">RGS Bank Account / Email / Mobile</label>
-                  <input type="text" id="rgsMerchantIdentifier" class="form-control" value="RGSSTORE001" />
-                </div>
-                <div class="btn-group" style="margin-bottom:12px;">
-                  <button type="button" class="btn btn-primary" onclick="requestRgsMerchantOtp()">Send RGS Bank OTP</button>
+                <div class="box-panel">
+                  <div class="form-group">
+                    <label class="form-label">Merchant RGS Account / Email / Mobile</label>
+                    <input type="text" id="rgsMerchantIdentifier" class="form-control" value="RGSSTORE001" />
+                  </div>
+                  <button type="button" id="rgsSendOtpBtn" class="btn btn-primary btn-sm" onclick="requestRgsMerchantOtp()">Send RGS Bank OTP</button>
                 </div>
                 <div class="form-group">
-                  <label class="form-label">6-Digit RGS Bank OTP</label>
+                  <label class="form-label">6-Digit Verification OTP</label>
                   <input type="text" id="rgsMerchantOtp" class="form-control" placeholder="Enter 6-digit OTP" maxlength="6" />
                 </div>
-                <button type="button" class="btn btn-success" onclick="verifyRgsMerchantOtp()">Verify & Save Merchant Session</button>
+                <button type="button" id="rgsVerifyOtpBtn" class="btn btn-success" onclick="verifyRgsMerchantOtp()">Verify & Save Merchant Token</button>
               </div>
 
               <div class="card">
-                <div class="card-header"><h3 class="card-title">Change Super Admin Password</h3></div>
+                <div class="card-header"><div><h3 class="card-title">Change Super Admin Password</h3><div class="card-sub">Minimum 8 characters required</div></div></div>
                 <form onsubmit="changeAdminPassword(event)">
                   <div class="form-group">
                     <label class="form-label">Current Password</label>
-                    <input type="password" id="cpCurrent" class="form-control" required />
+                    <div class="pwd-wrap">
+                      <input type="password" id="cpCurrent" class="form-control" required />
+                      <button type="button" class="pwd-toggle" onclick="togglePwd('cpCurrent', this)">Show</button>
+                    </div>
                   </div>
                   <div class="form-group">
-                    <label class="form-label">New Password (min 8 characters)</label>
-                    <input type="password" id="cpNew" class="form-control" minlength="8" required />
+                    <label class="form-label">New Password</label>
+                    <div class="pwd-wrap">
+                      <input type="password" id="cpNew" class="form-control" minlength="8" required />
+                      <button type="button" class="pwd-toggle" onclick="togglePwd('cpNew', this)">Show</button>
+                    </div>
                   </div>
-                  <label style="display:flex; align-items:center; gap:8px; margin-bottom:14px; font-size:13px;">
-                    <input type="checkbox" id="cpRevoke" checked /> Revoke other active sessions
+                  <div class="form-group">
+                    <label class="form-label">Confirm New Password</label>
+                    <input type="password" id="cpConfirm" class="form-control" minlength="8" required />
+                  </div>
+                  <label style="display:flex; align-items:center; gap:8px; margin-bottom:14px; font-size:13px; cursor:pointer;">
+                    <input type="checkbox" id="cpRevoke" checked /> Revoke all other active admin sessions
                   </label>
-                  <button type="submit" class="btn btn-primary">Update Password</button>
+                  <button type="submit" id="cpSubmitBtn" class="btn btn-primary">Update Password</button>
                 </form>
               </div>
             </div>
@@ -514,7 +682,7 @@
     <div id="modalDialog" class="modal">
       <div class="modal-header">
         <h3 class="modal-title" id="modalTitle">Modal</h3>
-        <button class="btn btn-sm" onclick="closeModal()">Close</button>
+        <button class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button>
       </div>
       <div class="modal-body" id="modalBody"></div>
       <div class="modal-footer hidden" id="modalFooter"></div>
@@ -536,16 +704,39 @@
       themes: [],
       purchases: [],
       settings: {},
-      health: {}
+      health: {},
+      analyticsCache: null,
+      rgsBuyerSession: { token: '', accountNumber: '' },
+      activeQrBiz: null,
+      logOffset: 0,
+      emailOffset: 0,
+      pageSize: 50
     };
 
-    /* ======================== CORE API & UI HELPERS ======================== */
+    var SETTING_META = {
+      platformName: { label: 'Platform Brand Name', group: 'General' },
+      publicBaseUrl: { label: 'Public Vercel Base URL', group: 'General' },
+      defaultTimezone: { label: 'Default Timezone (e.g. Asia/Kolkata)', group: 'General' },
+      sessionExpiryHours: { label: 'Session Lifetime (Hours, 1-720)', group: 'Security & Agents' },
+      maxBusinessesPerAgent: { label: 'Max Businesses Per Agent', group: 'Security & Agents' },
+      allowAgentSelfDeleteBusiness: { label: 'Allow Agents to Delete Own Businesses', group: 'Security & Agents', bool: true },
+      requireBusinessOwnerOtp: { label: 'Require Owner Email OTP on Agent Business Creation', group: 'OTP & Email', bool: true },
+      emailNotificationsEnabled: { label: 'Enable Automatic HTML Email Notifications', group: 'OTP & Email', bool: true },
+      otpExpiryMinutes: { label: 'OTP Validity (Minutes, 1-30)', group: 'OTP & Email' },
+      otpResendCooldownSeconds: { label: 'OTP Resend Cooldown (Seconds, 15-600)', group: 'OTP & Email' },
+      otpMaxAttempts: { label: 'OTP Max Failed Attempts (3-10)', group: 'OTP & Email' },
+      marketplaceEnabled: { label: 'Enable Theme Marketplace', group: 'Marketplace', bool: true },
+      requireThemeApproval: { label: 'Require Admin Approval for Agent Themes', group: 'Marketplace', bool: true },
+      allowAgentPaidThemes: { label: 'Allow Agents to Sell Paid Themes', group: 'Marketplace', bool: true },
+      defaultCurrency: { label: 'Default Marketplace Currency (3-letter ISO)', group: 'Marketplace' },
+      maxThemesPerAgent: { label: 'Max Themes Per Agent', group: 'Marketplace' }
+    };
 
+    /* ======================== CORE API & HELPERS ======================== */
     async function apiCall(action, data, useAuth) {
       if (useAuth === undefined) useAuth = true;
       var payload = { action: action, data: data || {} };
       if (useAuth && state.token) payload.token = state.token;
-
       var res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -553,12 +744,9 @@
       });
       var json = await res.json();
       if (!json.success) {
-        if (json.statusCode === 401 && useAuth && state.token) {
-          handleSessionExpired();
-        }
-        var err = new Error(json.message || 'API error');
-        err.code = json.code;
-        err.data = json.data;
+        if (json.statusCode === 401 && useAuth && state.token && action !== 'superAdminLogin') handleSessionExpired();
+        var err = new Error(json.message || 'API request failed');
+        err.code = json.code; err.data = json.data;
         throw err;
       }
       return json;
@@ -566,16 +754,12 @@
 
     function esc(str) {
       return String(str === null || str === undefined ? '' : str)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function toast(msg, type) {
-      var box = document.getElementById('toastBox');
-      var el = document.createElement('div');
-      el.className = 'toast toast-' + (type || 'info');
-      el.textContent = msg;
-      box.appendChild(el);
+      var box = document.getElementById('toastBox'), el = document.createElement('div');
+      el.className = 'toast toast-' + (type || 'info'); el.textContent = msg; box.appendChild(el);
       setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 4000);
     }
 
@@ -589,63 +773,70 @@
       return '<span class="badge badge-' + esc(s || 'neutral') + '">' + esc(s || 'unknown') + '</span>';
     }
 
-    function openModal(title, bodyHtml, footerHtml, large) {
+    function togglePwd(id, btn) {
+      var inp = document.getElementById(id), show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password'; btn.textContent = show ? 'Hide' : 'Show';
+    }
+
+    function setBtnBusy(btn, busy, busyText) {
+      if (!btn) return;
+      if (busy) { btn.dataset.orig = btn.textContent; btn.disabled = true; btn.textContent = busyText; }
+      else { btn.disabled = false; btn.textContent = btn.dataset.orig || busyText; }
+    }
+
+    function openModal(title, bodyHtml, footerHtml, size) {
       var dlg = document.getElementById('modalDialog');
-      dlg.className = large ? 'modal modal-lg' : 'modal';
+      dlg.className = size === 'lg' ? 'modal modal-lg' : (size === 'sm' ? 'modal modal-sm' : 'modal');
       document.getElementById('modalTitle').textContent = title;
       document.getElementById('modalBody').innerHTML = bodyHtml;
       var foot = document.getElementById('modalFooter');
-      if (footerHtml) {
-        foot.innerHTML = footerHtml;
-        foot.classList.remove('hidden');
-      } else {
-        foot.innerHTML = '';
-        foot.classList.add('hidden');
-      }
+      if (footerHtml) { foot.innerHTML = footerHtml; foot.classList.remove('hidden'); }
+      else { foot.innerHTML = ''; foot.classList.add('hidden'); }
       document.getElementById('modalBackdrop').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
     }
 
     function closeModal() {
       document.getElementById('modalBackdrop').classList.add('hidden');
       document.getElementById('modalBody').innerHTML = '';
+      document.body.style.overflow = '';
     }
 
-    function toggleSidebar() {
-      document.getElementById('sidebar').classList.toggle('open');
+    function toggleSidebar(forceOpen) {
+      var sb = document.getElementById('sidebar'), bd = document.getElementById('sidebarBackdrop');
+      var open = forceOpen !== undefined ? forceOpen : !sb.classList.contains('open');
+      sb.classList.toggle('open', open); bd.classList.toggle('open', open);
     }
 
-    /* ======================== AUTHENTICATION ======================== */
-
+    /* ======================== AUTHENTICATION & HEALTH ======================== */
     document.getElementById('loginForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       var btn = document.getElementById('loginBtn');
-      btn.disabled = true; btn.textContent = 'Signing in...';
+      setBtnBusy(btn, true, 'Signing in...');
       try {
         var res = await apiCall('superAdminLogin', {
           email: document.getElementById('loginEmail').value.trim(),
           password: document.getElementById('loginPassword').value
         }, false);
-        state.token = res.data.token;
-        state.user = res.data.user;
+        state.token = res.data.token; state.user = res.data.user;
         localStorage.setItem(TOKEN_KEY, state.token);
+        document.getElementById('loginPassword').value = '';
         showApp();
         toast('Welcome back, ' + state.user.name, 'success');
-      } catch (err) {
-        toast(err.message, 'error');
-      } finally {
-        btn.disabled = false; btn.textContent = 'Sign In';
-      }
+      } catch (err) { toast(err.message, 'error'); }
+      finally { setBtnBusy(btn, false, 'Sign In to Admin Panel'); }
     });
 
     function openBootstrapModal() {
-      openModal('Bootstrap First Super Admin',
+      openModal('First-Time Super Admin Bootstrap',
         '<form id="bootForm">' +
-          '<div class="form-group"><label class="form-label">Setup Secret (SETUP_SECRET property)</label><input id="bootSecret" class="form-control" required /></div>' +
-          '<div class="form-group"><label class="form-label">Admin Name</label><input id="bootName" class="form-control" required /></div>' +
-          '<div class="form-group"><label class="form-label">Admin Email</label><input type="email" id="bootEmail" class="form-control" required /></div>' +
+          '<p style="color:var(--muted);font-size:13px;margin-bottom:14px;">Only works when zero Super Admins exist and SETUP_SECRET matches Script Properties.</p>' +
+          '<div class="form-group"><label class="form-label">Setup Secret</label><input id="bootSecret" class="form-control" required /></div>' +
+          '<div class="form-group"><label class="form-label">Full Name</label><input id="bootName" class="form-control" required /></div>' +
+          '<div class="form-group"><label class="form-label">Email</label><input type="email" id="bootEmail" class="form-control" required /></div>' +
           '<div class="form-group"><label class="form-label">Password (min 8 chars)</label><input type="password" id="bootPass" class="form-control" minlength="8" required /></div>' +
           '<button type="submit" class="btn btn-primary">Create Super Admin</button>' +
-        '</form>'
+        '</form>', null, 'sm'
       );
       document.getElementById('bootForm').onsubmit = async function (e) {
         e.preventDefault();
@@ -656,33 +847,48 @@
             email: document.getElementById('bootEmail').value.trim(),
             password: document.getElementById('bootPass').value
           }, false);
-          closeModal();
-          toast('Super Admin created! You can now sign in.', 'success');
+          closeModal(); toast('Super Admin created! Sign in now.', 'success');
         } catch (err) { toast(err.message, 'error'); }
       };
     }
 
+    async function checkHealth() {
+      try {
+        var res = await apiCall('health', {}, false);
+        state.health = res.data || {};
+        if (state.health.platform) document.getElementById('brandNameText').textContent = state.health.platform;
+        document.getElementById('loginApiDot').className = 'dot online';
+        document.getElementById('loginApiText').textContent = 'API Online v' + (state.health.version || '');
+        document.getElementById('topApiDot').className = 'dot online';
+        document.getElementById('topApiText').textContent = 'Online v' + (state.health.version || '');
+        var b = document.getElementById('rgsBankConnBadge');
+        if (b) {
+          b.className = state.health.rgsMerchantSessionReady ? 'badge badge-active' : 'badge badge-pending';
+          b.textContent = state.health.rgsMerchantSessionReady ? 'Session Active' : 'Token Required';
+        }
+      } catch (e) {
+        document.getElementById('loginApiDot').className = 'dot offline';
+        document.getElementById('loginApiText').textContent = 'Backend Unreachable';
+        document.getElementById('topApiDot').className = 'dot offline';
+        document.getElementById('topApiText').textContent = 'Offline';
+      }
+    }
+
     async function initApp() {
+      checkHealth();
       if (state.token) {
         try {
           var res = await apiCall('verifySession', {}, true);
-          if (res.data.user.role !== 'SUPER_ADMIN') throw new Error('Super Admin role required.');
-          state.user = res.data.user;
-          showApp();
-          return;
-        } catch (e) {
-          localStorage.removeItem(TOKEN_KEY);
-          state.token = '';
-        }
+          if (res.data.user.role !== 'SUPER_ADMIN') throw new Error('Forbidden');
+          state.user = res.data.user; showApp(); return;
+        } catch (e) { localStorage.removeItem(TOKEN_KEY); state.token = ''; }
       }
       document.getElementById('loginView').classList.remove('hidden');
       document.getElementById('appShell').classList.add('hidden');
     }
 
     function handleSessionExpired() {
-      localStorage.removeItem(TOKEN_KEY);
-      state.token = '';
-      state.user = null;
+      localStorage.removeItem(TOKEN_KEY); state.token = ''; state.user = null;
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
       toast('Session expired. Please sign in again.', 'error');
@@ -690,9 +896,7 @@
 
     async function logout() {
       try { await apiCall('logout', {}); } catch (e) {}
-      localStorage.removeItem(TOKEN_KEY);
-      state.token = '';
-      state.user = null;
+      localStorage.removeItem(TOKEN_KEY); state.token = ''; state.user = null;
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
     }
@@ -702,67 +906,40 @@
       document.getElementById('appShell').classList.remove('hidden');
       document.getElementById('adminNameLabel').textContent = state.user.name || 'Super Admin';
       document.getElementById('adminEmailLabel').textContent = state.user.email || '';
-      checkHealth();
       preloadFilterLists();
       switchTab('dashboard');
     }
 
-    async function checkHealth() {
-      try {
-        var res = await apiCall('health', {}, false);
-        state.health = res.data || {};
-        if (state.health.platform) document.getElementById('brandNameText').textContent = state.health.platform;
-        var pill = document.getElementById('apiStatusPill');
-        pill.className = 'badge badge-active';
-        pill.textContent = 'API Online v' + (state.health.version || '');
-        updateRgsBankBadge();
-      } catch (e) {
-        var pill = document.getElementById('apiStatusPill');
-        pill.className = 'badge badge-failed';
-        pill.textContent = 'API Offline';
-      }
-    }
-
-    function updateRgsBankBadge() {
-      var b = document.getElementById('rgsBankConnBadge');
-      if (!b) return;
-      if (state.health.rgsMerchantSessionReady) {
-        b.className = 'badge badge-active'; b.textContent = 'Merchant Session Active';
-      } else {
-        b.className = 'badge badge-pending'; b.textContent = 'Token Required';
-      }
-    }
-
     async function preloadFilterLists() {
       try {
-        var agRes = await apiCall('getAgents', {});
-        state.agents = agRes.data.agents || [];
-        var opts = '<option value="">All Agents</option>' + state.agents.map(function (a) {
+        var results = await Promise.all([apiCall('getAgents', {}), apiCall('getAllBusinesses', {})]);
+        state.agents = results[0].data.agents || [];
+        state.businesses = results[1].data.businesses || [];
+        var agOpts = '<option value="">All Agents</option>' + state.agents.map(function (a) {
           return '<option value="' + esc(a.agentId) + '">' + esc(a.name) + ' (' + esc(a.agentId) + ')</option>';
         }).join('');
-        document.getElementById('bizAgentFilter').innerHTML = opts;
-        document.getElementById('anAgentFilter').innerHTML = opts;
+        var bzOpts = '<option value="">All Businesses</option>' + state.businesses.map(function (b) {
+          return '<option value="' + esc(b.businessId) + '">' + esc(b.businessName) + ' (' + esc(b.businessId) + ')</option>';
+        }).join('');
+        document.getElementById('bizAgentFilter').innerHTML = agOpts;
+        document.getElementById('anAgentFilter').innerHTML = agOpts;
+        document.getElementById('anBizFilter').innerHTML = bzOpts;
       } catch (e) {}
     }
 
     /* ======================== NAVIGATION ======================== */
-
     var TAB_TITLES = {
-      dashboard: 'Dashboard', analytics: 'Platform Analytics', agents: 'Agents Management',
-      businesses: 'Businesses Management', themes: 'Theme Marketplace & Approvals',
-      purchases: 'Theme Purchases', logs: 'Activity & Email Logs', settings: 'Settings & RGS Bank'
+      dashboard: 'Executive Dashboard', analytics: 'Platform Scan Analytics', agents: 'Agents Directory',
+      businesses: 'Businesses Directory', themes: 'Theme Marketplace & Approvals',
+      purchases: 'Theme Purchases & Orders', logs: 'Activity & Email Audit Logs', settings: 'Platform Settings & RGS Bank'
     };
 
     function switchTab(tab) {
       state.currentTab = tab;
       document.getElementById('pageTitle').textContent = TAB_TITLES[tab] || 'Dashboard';
-      document.querySelectorAll('.nav-btn').forEach(function (b) {
-        b.classList.toggle('active', b.getAttribute('data-tab') === tab);
-      });
-      document.querySelectorAll('.tab-panel').forEach(function (p) {
-        p.classList.toggle('hidden', p.id !== 'tab-' + tab);
-      });
-      document.getElementById('sidebar').classList.remove('open');
+      document.querySelectorAll('.nav-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
+      document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.toggle('hidden', p.id !== 'tab-' + tab); });
+      toggleSidebar(false);
       refreshCurrentTab();
     }
 
@@ -778,64 +955,98 @@
       else if (t === 'settings') loadSettings();
     }
 
-    /* ======================== DASHBOARD & ANALYTICS ======================== */
-
-    function renderBarChart(containerId, trend) {
+    /* ======================== CHARTS & TABLE RENDERERS ======================== */
+    function renderTrendChart(containerId, series) {
       var el = document.getElementById(containerId);
-      if (!trend || !trend.length) { el.innerHTML = '<div style="color:var(--muted);">No scan data yet.</div>'; return; }
-      var max = Math.max.apply(null, trend.map(function (d) { return d.count; }).concat([1]));
-      el.innerHTML = trend.map(function (d) {
-        var h = Math.round((d.count / max) * 100);
-        return '<div class="bar-col" title="' + esc(d.date) + ': ' + d.count + '">' +
-          '<div class="bar-val">' + d.count + '</div>' +
-          '<div class="bar-fill" style="height:' + Math.max(h, 3) + '%;"></div>' +
-          '<div class="bar-lbl">' + esc(d.date.slice(5)) + '</div></div>';
+      if (!series || !series.length) { el.innerHTML = '<div class="empty-state">No scan telemetry recorded yet.</div>'; return; }
+      var w = Math.max(540, series.length * 26), h = 195, padL = 36, padR = 16, padT = 16, padB = 34;
+      var maxVal = Math.max.apply(null, [1].concat(series.map(function (p) { return p.count; })));
+      var innerW = w - padL - padR, innerH = h - padT - padB, barW = Math.max(7, Math.floor((innerW / series.length) * 0.6));
+      var bars = '', labels = '';
+      series.forEach(function (p, idx) {
+        var x = padL + (idx * (innerW / series.length)) + ((innerW / series.length - barW) / 2);
+        var bh = Math.round((p.count / maxVal) * innerH), y = padT + innerH - bh;
+        bars += '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + Math.max(bh, 2) + '" rx="4" fill="#2563eb"><title>' + esc(p.date) + ': ' + p.count + ' scans</title></rect>';
+        if (series.length <= 15 || idx % Math.ceil(series.length / 8) === 0 || idx === series.length - 1) {
+          labels += '<text x="' + (x + barW / 2) + '" y="' + (h - 10) + '" font-size="10" fill="#64748b" text-anchor="middle">' + esc(p.date.slice(5)) + '</text>';
+        }
+      });
+      el.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:195px;display:block;">' +
+        '<line x1="' + padL + '" y1="' + (padT + innerH) + '" x2="' + (w - padR) + '" y2="' + (padT + innerH) + '" stroke="#e2e8f0" />' +
+        '<line x1="' + padL + '" y1="' + padT + '" x2="' + (w - padR) + '" y2="' + padT + '" stroke="#f1f5f9" stroke-dasharray="4" />' +
+        '<text x="' + (padL - 6) + '" y="' + (padT + 8) + '" font-size="10" fill="#64748b" text-anchor="end">' + maxVal + '</text>' +
+        '<text x="' + (padL - 6) + '" y="' + (padT + innerH) + '" font-size="10" fill="#64748b" text-anchor="end">0</text>' +
+        bars + labels + '</svg>';
+    }
+
+    function renderBreakdownBars(containerId, mapObj) {
+      var el = document.getElementById(containerId);
+      var entries = Object.entries(mapObj || {}).sort(function (a, b) { return b[1] - a[1]; });
+      if (!entries.length) { el.innerHTML = '<div class="empty-state">No data recorded yet.</div>'; return; }
+      var total = entries.reduce(function (s, i) { return s + i[1]; }, 0) || 1;
+      el.innerHTML = entries.map(function (pair) {
+        var pct = Math.round((pair[1] / total) * 100);
+        return '<div class="bar-row"><div class="bar-label"><span>' + esc(pair[0]) + '</span><strong>' + pair[1] + ' (' + pct + '%)</strong></div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div></div>';
       }).join('');
     }
 
-    function renderKvMap(obj) {
-      var keys = Object.keys(obj || {});
-      if (!keys.length) return '<div style="color:var(--muted);">No data recorded yet.</div>';
-      return keys.map(function (k) {
-        return '<div class="kv-row"><span>' + esc(k) + '</span><strong>' + esc(obj[k]) + '</strong></div>';
-      }).join('');
+    function statCard(label, val, sub, color, svgPath) {
+      return '<div class="stat-card"><div><div class="stat-label">' + esc(label) + '</div><div class="stat-value">' + esc(val) + '</div><div class="stat-sub">' + esc(sub) + '</div></div>' +
+        '<div class="stat-icon ' + color + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' + svgPath + '</svg></div></div>';
     }
 
+    function buildTable(headers, rows) {
+      if (!rows || !rows.length) return '<div class="empty-state">No matching records found.</div>';
+      return '<table><thead><tr>' + headers.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') +
+        '</tr></thead><tbody>' + rows.map(function (r) {
+          return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
+        }).join('') + '</tbody></table>';
+    }
+
+    /* ======================== DASHBOARD & ANALYTICS ======================== */
     async function loadDashboard() {
       try {
         var res = await apiCall('getAdminDashboard', {});
         var d = res.data, s = d.summary || {};
-
         var pb = document.getElementById('pendingThemesBadge');
         if (s.pendingThemes > 0) { pb.textContent = s.pendingThemes; pb.classList.remove('hidden'); }
         else pb.classList.add('hidden');
 
         document.getElementById('dashStatsGrid').innerHTML = [
-          statCard('Total Agents', s.totalAgents, s.activeAgents + ' active / ' + s.blockedAgents + ' blocked'),
-          statCard('Total Businesses', s.totalBusinesses, s.activeBusinesses + ' active / ' + s.inactiveBusinesses + ' inactive'),
-          statCard('Total QR Scans', s.totalScans, 'Today: ' + s.scansToday + ' • 7d: ' + s.scansLast7Days),
-          statCard('Themes & Revenue', s.approvedThemes + ' / ' + s.totalThemes, s.pendingThemes + ' pending • Rev: ' + (s.totalThemeRevenue || 0))
+          statCard('Total Agents', s.totalAgents, s.activeAgents + ' active · ' + s.blockedAgents + ' blocked', 'blue', '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>'),
+          statCard('Businesses', s.totalBusinesses, s.activeBusinesses + ' active · ' + s.inactiveBusinesses + ' inactive', 'green', '<path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/>'),
+          statCard('QR Scans', s.totalScans, 'Today: ' + s.scansToday + ' · 7d: ' + s.scansLast7Days, 'indigo', '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/>'),
+          statCard('Themes & Revenue', s.approvedThemes + ' / ' + s.totalThemes, s.pendingThemes + ' pending · ₹' + (s.totalThemeRevenue || 0), 'amber', '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>')
         ].join('');
 
-        renderBarChart('dashScanTrend', d.dailyScanTrend);
-        document.getElementById('dashDeviceBreakdown').innerHTML = renderKvMap(d.deviceBreakdown);
+        renderTrendChart('dashScanTrend', d.dailyScanTrend || []);
+        renderBreakdownBars('dashDeviceBreakdown', d.deviceBreakdown || {});
 
-        document.getElementById('dashTopBusinesses').innerHTML = buildSimpleTable(
-          ['Business', 'Agent', 'Status', 'Scans'],
+        document.getElementById('dashTopBusinesses').innerHTML = buildTable(
+          ['Business', 'Agent', 'Status', 'Scans', 'Actions'],
           (d.topBusinesses || []).map(function (b) {
-            return ['<strong>' + esc(b.businessName) + '</strong><div style="font-size:11px;color:var(--muted);">' + esc(b.slug) + '</div>', esc(b.agentName), badge(b.status), '<strong>' + b.totalScans + '</strong>'];
+            return [
+              '<strong>' + esc(b.businessName) + '</strong><div style="font-size:11px;color:var(--muted);">/' + esc(b.slug) + '</div>',
+              esc(b.agentName), badge(b.status), '<strong>' + b.totalScans + '</strong>',
+              '<div class="btn-group"><button class="btn btn-sm" onclick="viewBusinessStats(\'' + esc(b.businessId) + '\')">Stats</button><button class="btn btn-sm btn-primary" onclick="openQrModal(\'' + esc(b.businessId) + '\')">QR</button></div>'
+            ];
           })
         );
-        document.getElementById('dashTopAgents').innerHTML = buildSimpleTable(
-          ['Agent', 'Businesses', 'Active', 'Scans'],
+        document.getElementById('dashTopAgents').innerHTML = buildTable(
+          ['Agent', 'Businesses', 'Active', 'Scans', 'Inspect'],
           (d.topAgents || []).map(function (a) {
-            return ['<strong>' + esc(a.agentName) + '</strong><div style="font-size:11px;color:var(--muted);">' + esc(a.agentId) + '</div>', a.totalBusinesses, a.activeBusinesses, '<strong>' + a.totalScans + '</strong>'];
+            return [
+              '<strong>' + esc(a.agentName) + '</strong><div style="font-size:11px;color:var(--muted);">' + esc(a.agentId) + '</div>',
+              a.totalBusinesses, a.activeBusinesses, '<strong>' + a.totalScans + '</strong>',
+              a.agentId.indexOf('AGT-') === 0 ? '<button class="btn btn-sm" onclick="inspectAgent(\'' + esc(a.agentId) + '\')">View</button>' : '—'
+            ];
           })
         );
-        document.getElementById('dashRecentActivity').innerHTML = buildSimpleTable(
-          ['Time', 'Actor', 'Action', 'Details'],
+        document.getElementById('dashRecentActivity').innerHTML = buildTable(
+          ['Time', 'Actor', 'Action', 'Target', 'Details'],
           (d.recentActivity || []).map(function (l) {
-            return [esc(fmtDate(l.timestamp)), esc(l.actorName) + ' <span class="badge badge-neutral">' + esc(l.actorRole) + '</span>', '<strong>' + esc(l.action) + '</strong>', esc(l.details)];
+            return [esc(fmtDate(l.timestamp)), esc(l.actorName) + ' <span class="badge badge-neutral">' + esc(l.actorRole) + '</span>', '<strong>' + esc(l.action) + '</strong>', esc(l.targetId || '—'), esc(l.details)];
           })
         );
       } catch (err) { toast(err.message, 'error'); }
@@ -846,50 +1057,51 @@
         var res = await apiCall('getAdminAnalytics', {
           days: document.getElementById('anDays').value,
           agentId: document.getElementById('anAgentFilter').value,
+          businessId: document.getElementById('anBizFilter').value,
           startDate: document.getElementById('anStartDate').value,
           endDate: document.getElementById('anEndDate').value
         });
-        var d = res.data;
+        var d = res.data; state.analyticsCache = d;
         document.getElementById('anSummaryGrid').innerHTML = [
-          statCard('Filtered Scans', d.totalFilteredScans, 'Matching filters'),
-          statCard('Scans Today', d.scansToday, 'Today'),
-          statCard('Last 7 Days', d.scansLast7Days, 'Rolling 7d'),
-          statCard('Last 30 Days', d.scansLast30Days, 'Rolling 30d')
+          statCard('Filtered Scans', d.totalFilteredScans, 'Matching filters', 'blue', '<path d="M3 3v18h18"/>'),
+          statCard('Scans Today', d.scansToday, 'Today', 'green', '<circle cx="12" cy="12" r="10"/>'),
+          statCard('Last 7 Days', d.scansLast7Days, 'Rolling 7d', 'indigo', '<path d="M18 17V9"/><path d="M13 17V5"/>'),
+          statCard('Last 30 Days', d.scansLast30Days, 'Rolling 30d', 'amber', '<path d="M3 3v18h18"/>')
         ].join('');
-        renderBarChart('anTrendChart', d.dailyTrend);
+        renderTrendChart('anTrendChart', d.dailyTrend || []);
         document.getElementById('anOsBrowser').innerHTML =
-          '<h4 style="margin:0 0 8px;font-size:13px;">Operating Systems</h4>' + renderKvMap(d.osBreakdown) +
-          '<h4 style="margin:14px 0 8px;font-size:13px;">Browsers</h4>' + renderKvMap(d.browserBreakdown);
+          '<div style="margin-bottom:14px;"><strong style="font-size:12px;color:var(--muted);text-transform:uppercase;">Devices</strong></div><div id="anDevBars"></div>' +
+          '<div style="margin:14px 0 8px;"><strong style="font-size:12px;color:var(--muted);text-transform:uppercase;">Operating Systems</strong></div><div id="anOsBars"></div>' +
+          '<div style="margin:14px 0 8px;"><strong style="font-size:12px;color:var(--muted);text-transform:uppercase;">Browsers</strong></div><div id="anBrBars"></div>';
+        renderBreakdownBars('anDevBars', d.deviceBreakdown || {});
+        renderBreakdownBars('anOsBars', d.osBreakdown || {});
+        renderBreakdownBars('anBrBars', d.browserBreakdown || {});
 
-        document.getElementById('anBizTable').innerHTML = buildSimpleTable(
-          ['Business', 'Agent', 'Range Scans', 'Lifetime'],
-          (d.businessWiseStats || []).slice(0, 30).map(function (b) {
-            return [esc(b.businessName), esc(b.agentName), '<strong>' + b.scansInRange + '</strong>', b.lifetimeScans];
+        document.getElementById('anBizTable').innerHTML = buildTable(
+          ['Business', 'Agent', 'Status', 'Range Scans', 'Lifetime'],
+          (d.businessWiseStats || []).slice(0, 50).map(function (b) {
+            return ['<strong>' + esc(b.businessName) + '</strong>', esc(b.agentName), badge(b.status), '<strong>' + b.scansInRange + '</strong>', b.lifetimeScans];
           })
         );
-        document.getElementById('anAgentTable').innerHTML = buildSimpleTable(
+        document.getElementById('anAgentTable').innerHTML = buildTable(
           ['Agent', 'Businesses', 'Active', 'Range Scans'],
-          (d.agentWiseStats || []).slice(0, 30).map(function (a) {
-            return [esc(a.agentName), a.totalBusinesses, a.activeBusinesses, '<strong>' + a.scansInRange + '</strong>'];
+          (d.agentWiseStats || []).slice(0, 50).map(function (a) {
+            return ['<strong>' + esc(a.agentName) + '</strong>', a.totalBusinesses, a.activeBusinesses, '<strong>' + a.scansInRange + '</strong>'];
           })
         );
       } catch (err) { toast(err.message, 'error'); }
     }
 
-    function statCard(label, val, sub) {
-      return '<div class="stat-card"><div class="stat-label">' + esc(label) + '</div><div class="stat-value">' + esc(val) + '</div><div class="stat-sub">' + esc(sub) + '</div></div>';
-    }
-
-    function buildSimpleTable(headers, rows) {
-      if (!rows || !rows.length) return '<div style="padding:18px;color:var(--muted);text-align:center;">No records found.</div>';
-      return '<table><thead><tr>' + headers.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') +
-        '</tr></thead><tbody>' + rows.map(function (r) {
-          return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
-        }).join('') + '</tbody></table>';
+    function exportAnalyticsCsv() {
+      if (!state.analyticsCache || !state.analyticsCache.businessWiseStats) return toast('Load analytics first.', 'info');
+      var rows = [['Business ID', 'Business Name', 'Slug', 'Agent', 'Status', 'Scans In Range', 'Lifetime Scans']];
+      state.analyticsCache.businessWiseStats.forEach(function (b) {
+        rows.push([b.businessId, b.businessName, b.slug, b.agentName, b.status, b.scansInRange, b.lifetimeScans]);
+      });
+      downloadCsv('rgs-analytics.csv', rows);
     }
 
     /* ======================== AGENTS MANAGEMENT ======================== */
-
     async function loadAgents() {
       try {
         var res = await apiCall('getAgents', {
@@ -897,17 +1109,18 @@
           status: document.getElementById('agentStatusFilter').value
         });
         state.agents = res.data.agents || [];
-        document.getElementById('agentsTableWrap').innerHTML = buildSimpleTable(
-          ['ID', 'Name', 'Contact', 'Businesses', 'Scans', 'Status', 'Actions'],
+        document.getElementById('agentsTableWrap').innerHTML = buildTable(
+          ['Agent', 'Contact', 'Businesses', 'Total Scans', 'Last Login', 'Status', 'Actions'],
           state.agents.map(function (a) {
             return [
-              '<strong>' + esc(a.agentId) + '</strong>',
-              esc(a.name),
+              '<div class="flex-row"><div class="thumb">' + esc((a.name || 'A').slice(0, 2).toUpperCase()) + '</div><div><strong>' + esc(a.name) + '</strong><div style="font-size:11px;color:var(--muted);">' + esc(a.agentId) + '</div></div></div>',
               esc(a.email) + '<div style="font-size:12px;color:var(--muted);">' + esc(a.phone) + '</div>',
-              a.activeBusinesses + ' / ' + a.totalBusinesses,
-              a.totalScans,
+              a.activeBusinesses + ' active / ' + a.totalBusinesses,
+              '<strong>' + a.totalScans + '</strong>',
+              '<span style="font-size:12px;color:var(--muted);">' + esc(fmtDate(a.lastLoginAt)) + '</span>',
               badge(a.status),
               '<div class="btn-group">' +
+                '<button class="btn btn-sm" onclick="inspectAgent(\'' + esc(a.agentId) + '\')">View</button>' +
                 '<button class="btn btn-sm" onclick="openAgentModal(\'' + esc(a.agentId) + '\')">Edit</button>' +
                 '<button class="btn btn-sm" onclick="toggleAgentStatus(\'' + esc(a.agentId) + '\')">' + (a.status === 'active' ? 'Block' : 'Activate') + '</button>' +
                 '<button class="btn btn-sm btn-danger" onclick="openDeleteAgentModal(\'' + esc(a.agentId) + '\')">Delete</button>' +
@@ -918,98 +1131,106 @@
       } catch (err) { toast(err.message, 'error'); }
     }
 
+    async function inspectAgent(agentId) {
+      try {
+        var res = await apiCall('getAgentById', { agentId: agentId });
+        var a = res.data.agent, bzs = res.data.businesses || [];
+        openModal('Agent Details — ' + a.name + ' (' + a.agentId + ')',
+          '<div class="grid grid-4" style="margin-bottom:16px;">' +
+            statCard('Businesses', a.totalBusinesses, a.activeBusinesses + ' active', 'blue', '<path d="M3 21h18"/>') +
+            statCard('Total Scans', a.totalScans, 'All businesses', 'green', '<path d="M3 3v18h18"/>') +
+          '</div>' +
+          '<div class="box-panel" style="font-size:13px;">' +
+            '<div><strong>Email:</strong> ' + esc(a.email) + ' &nbsp;|&nbsp; <strong>Phone:</strong> ' + esc(a.phone) + '</div>' +
+            '<div style="margin-top:4px;"><strong>Status:</strong> ' + badge(a.status) + ' &nbsp;|&nbsp; <strong>Last Login:</strong> ' + esc(fmtDate(a.lastLoginAt)) + '</div>' +
+          '</div>' +
+          '<h4 style="margin:12px 0 8px;">Registered Businesses (' + bzs.length + ')</h4>' +
+          '<div class="table-wrap">' + buildTable(['Business', 'Category', 'Scans', 'Status'], bzs.map(function (b) {
+            return ['<strong>' + esc(b.businessName) + '</strong><div style="font-size:11px;color:var(--muted);">' + esc(b.businessId) + ' · /' + esc(b.slug) + '</div>', esc(b.category), b.totalScans, badge(b.status)];
+          })) + '</div>',
+          null, 'lg'
+        );
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
     function openAgentModal(agentId) {
       var ag = agentId ? state.agents.find(function (x) { return x.agentId === agentId; }) : null;
       openModal(ag ? 'Edit Agent (' + ag.agentId + ')' : 'Create New Agent',
         '<form id="agentForm">' +
-          '<div class="form-group"><label class="form-label">Full Name</label><input id="agName" class="form-control" value="' + esc(ag ? ag.name : '') + '" required /></div>' +
-          '<div class="form-group"><label class="form-label">Email</label><input type="email" id="agEmail" class="form-control" value="' + esc(ag ? ag.email : '') + '" required /></div>' +
-          '<div class="form-group"><label class="form-label">Phone</label><input id="agPhone" class="form-control" value="' + esc(ag ? ag.phone : '') + '" required /></div>' +
-          '<div class="form-group"><label class="form-label">' + (ag ? 'New Password (leave blank to keep current)' : 'Password (min 6 chars)') + '</label><input type="password" id="agPass" class="form-control" ' + (ag ? '' : 'minlength="6" required') + ' /></div>' +
-          '<div class="form-group"><label class="form-label">Status</label><select id="agStatus" class="form-control">' +
-            '<option value="active"' + (!ag || ag.status === 'active' ? ' selected' : '') + '>Active</option>' +
-            '<option value="blocked"' + (ag && ag.status === 'blocked' ? ' selected' : '') + '>Blocked</option>' +
-          '</select></div>' +
-          '<button type="submit" class="btn btn-primary">' + (ag ? 'Save Changes' : 'Create Agent') + '</button>' +
-        '</form>'
+          '<div class="form-group"><label class="form-label">Full Name *</label><input id="agName" class="form-control" value="' + esc(ag ? ag.name : '') + '" required /></div>' +
+          '<div class="form-group"><label class="form-label">Email *</label><input type="email" id="agEmail" class="form-control" value="' + esc(ag ? ag.email : '') + '" required /></div>' +
+          '<div class="form-group"><label class="form-label">Phone *</label><input id="agPhone" class="form-control" value="' + esc(ag ? ag.phone : '') + '" required /></div>' +
+          '<div class="form-group"><label class="form-label">' + (ag ? 'New Password (blank = unchanged)' : 'Password (min 6 chars) *') + '</label><input type="password" id="agPass" class="form-control" ' + (ag ? '' : 'minlength="6" required') + ' /></div>' +
+          '<div class="form-group"><label class="form-label">Status</label><select id="agStatus" class="form-control"><option value="active"' + (!ag || ag.status === 'active' ? ' selected' : '') + '>Active</option><option value="blocked"' + (ag && ag.status === 'blocked' ? ' selected' : '') + '>Blocked</option></select></div>' +
+          '<div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="submit" id="agSaveBtn" class="btn btn-primary">' + (ag ? 'Save Changes' : 'Create Agent') + '</button></div>' +
+        '</form>', null, 'sm'
       );
       document.getElementById('agentForm').onsubmit = async function (e) {
         e.preventDefault();
+        var btn = document.getElementById('agSaveBtn'); setBtnBusy(btn, true, 'Saving...');
         try {
-          var body = {
-            name: document.getElementById('agName').value.trim(),
-            email: document.getElementById('agEmail').value.trim(),
-            phone: document.getElementById('agPhone').value.trim(),
-            status: document.getElementById('agStatus').value
-          };
-          var pwd = document.getElementById('agPass').value;
-          if (pwd) body.password = pwd;
+          var body = { name: document.getElementById('agName').value.trim(), email: document.getElementById('agEmail').value.trim(), phone: document.getElementById('agPhone').value.trim(), status: document.getElementById('agStatus').value };
+          var pwd = document.getElementById('agPass').value; if (pwd) body.password = pwd;
           if (ag) { body.agentId = ag.agentId; await apiCall('updateAgent', body); toast('Agent updated.', 'success'); }
           else { await apiCall('createAgent', body); toast('Agent created.', 'success'); }
           closeModal(); loadAgents(); preloadFilterLists();
         } catch (err) { toast(err.message, 'error'); }
+        finally { setBtnBusy(btn, false, ag ? 'Save Changes' : 'Create Agent'); }
       };
     }
 
     async function toggleAgentStatus(agentId) {
-      try {
-        var res = await apiCall('toggleAgentStatus', { agentId: agentId });
-        toast(res.message, 'success');
-        loadAgents();
-      } catch (err) { toast(err.message, 'error'); }
+      try { var res = await apiCall('toggleAgentStatus', { agentId: agentId }); toast(res.message, 'success'); loadAgents(); }
+      catch (err) { toast(err.message, 'error'); }
     }
 
     function openDeleteAgentModal(agentId) {
       var others = state.agents.filter(function (a) { return a.agentId !== agentId; });
       openModal('Delete Agent (' + agentId + ')',
         '<form id="delAgForm">' +
-          '<p>Choose what to do with businesses owned by this agent:</p>' +
-          '<div class="form-group"><label class="form-label">Reassign Businesses To (optional; defaults to Super Admin)</label>' +
-            '<select id="delReassign" class="form-control"><option value="">Super Admin (Me)</option>' +
-              others.map(function (a) { return '<option value="' + esc(a.agentId) + '">' + esc(a.name) + ' (' + esc(a.agentId) + ')</option>'; }).join('') +
-            '</select></div>' +
-          '<label style="display:flex;align-items:center;gap:8px;margin-bottom:16px;color:var(--danger);font-weight:600;">' +
-            '<input type="checkbox" id="delAllBiz" /> Permanently delete all businesses owned by this agent instead' +
-          '</label>' +
-          '<button type="submit" class="btn btn-danger">Confirm Delete Agent</button>' +
-        '</form>'
+          '<p style="color:var(--muted);margin-bottom:14px;">Choose how to handle businesses owned by this agent:</p>' +
+          '<div class="form-group"><label class="form-label">Reassign Businesses To</label><select id="delReassign" class="form-control"><option value="">Super Admin (Me)</option>' +
+            others.map(function (a) { return '<option value="' + esc(a.agentId) + '">' + esc(a.name) + ' (' + esc(a.agentId) + ')</option>'; }).join('') +
+          '</select></div>' +
+          '<label style="display:flex;align-items:center;gap:8px;margin-bottom:16px;color:var(--danger);font-weight:600;cursor:pointer;"><input type="checkbox" id="delAllBiz" /> Delete all businesses owned by this agent instead</label>' +
+          '<div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-danger">Confirm Delete</button></div>' +
+        '</form>', null, 'sm'
       );
       document.getElementById('delAgForm').onsubmit = async function (e) {
         e.preventDefault();
         try {
-          var res = await apiCall('deleteAgent', {
-            agentId: agentId,
-            reassignToAgentId: document.getElementById('delReassign').value,
-            deleteBusinesses: document.getElementById('delAllBiz').checked
-          });
+          var res = await apiCall('deleteAgent', { agentId: agentId, reassignToAgentId: document.getElementById('delReassign').value, deleteBusinesses: document.getElementById('delAllBiz').checked });
           closeModal(); toast(res.message, 'success'); loadAgents(); preloadFilterLists();
         } catch (err) { toast(err.message, 'error'); }
       };
     }
 
     /* ======================== BUSINESSES MANAGEMENT ======================== */
-
     async function loadBusinesses() {
       try {
         var res = await apiCall('getAllBusinesses', {
           search: document.getElementById('bizSearch').value.trim(),
           status: document.getElementById('bizStatusFilter').value,
-          agentId: document.getElementById('bizAgentFilter').value
+          agentId: document.getElementById('bizAgentFilter').value,
+          category: document.getElementById('bizCatFilter').value.trim()
         });
         state.businesses = res.data.businesses || [];
-        document.getElementById('businessesTableWrap').innerHTML = buildSimpleTable(
-          ['ID / Business', 'Owner & Contact', 'Agent', 'Theme', 'Scans', 'Status', 'Actions'],
+        document.getElementById('businessesTableWrap').innerHTML = buildTable(
+          ['Business', 'Owner & Contact', 'Agent', 'Theme', 'Scans', 'Status', 'Actions'],
           state.businesses.map(function (b) {
+            var thumb = b.logoUrl ? '<img src="' + esc(b.logoUrl) + '" class="thumb" onerror="this.style.display=\'none\'">' : '<div class="thumb">' + esc((b.businessName || 'B').slice(0, 2).toUpperCase()) + '</div>';
+            var pUrl = getPublicProfileUrl(b.slug, b.qrUrl);
             return [
-              '<strong>' + esc(b.businessName) + '</strong><div style="font-size:11px;color:var(--muted);">' + esc(b.businessId) + ' • /' + esc(b.slug) + '</div>',
-              esc(b.ownerName) + '<div style="font-size:12px;color:var(--muted);">' + esc(b.mobile) + (b.email ? ' • ' + esc(b.email) : '') + '</div>',
+              '<div class="flex-row">' + thumb + '<div><strong>' + esc(b.businessName) + '</strong><div style="font-size:11px;"><a href="' + esc(pUrl) + '" target="_blank">' + esc(b.businessId) + ' · /' + esc(b.slug) + '</a></div></div></div>',
+              esc(b.ownerName) + '<div style="font-size:12px;color:var(--muted);">' + esc(b.mobile) + (b.email ? ' · ' + esc(b.email) : '') + '</div>',
               esc(b.agentName || b.agentId),
               b.activeThemeId ? '<span class="badge badge-approved">' + esc(b.activeThemeId) + '</span>' : '<span class="badge badge-neutral">Default</span>',
-              b.totalScans,
+              '<strong>' + b.totalScans + '</strong>',
               badge(b.status),
               '<div class="btn-group">' +
-                '<button class="btn btn-sm" onclick="openQrModal(\'' + esc(b.businessId) + '\')">QR</button>' +
+                '<button class="btn btn-sm btn-primary" onclick="openQrModal(\'' + esc(b.businessId) + '\')">QR</button>' +
                 '<button class="btn btn-sm" onclick="openBusinessThemesModal(\'' + esc(b.businessId) + '\')">Themes</button>' +
+                '<button class="btn btn-sm" onclick="viewBusinessStats(\'' + esc(b.businessId) + '\')">Stats</button>' +
                 '<button class="btn btn-sm" onclick="openBusinessModal(\'' + esc(b.businessId) + '\')">Edit</button>' +
                 '<button class="btn btn-sm" onclick="toggleBusinessStatus(\'' + esc(b.businessId) + '\')">' + (b.status === 'active' ? 'Deactivate' : 'Activate') + '</button>' +
                 '<button class="btn btn-sm btn-danger" onclick="deleteBusiness(\'' + esc(b.businessId) + '\')">Delete</button>' +
@@ -1018,6 +1239,13 @@
           })
         );
       } catch (err) { toast(err.message, 'error'); }
+    }
+
+    function exportBusinessesCsv() {
+      if (!state.businesses.length) return toast('No businesses to export.', 'info');
+      var rows = [['Business ID', 'Business Name', 'Slug', 'Owner', 'Category', 'Mobile', 'Email', 'Agent', 'Status', 'Active Theme', 'Scans']];
+      state.businesses.forEach(function (b) { rows.push([b.businessId, b.businessName, b.slug, b.ownerName, b.category, b.mobile, b.email, b.agentName || b.agentId, b.status, b.activeThemeId || 'Default', b.totalScans]); });
+      downloadCsv('rgs-businesses.csv', rows);
     }
 
     function openBusinessModal(businessId) {
@@ -1040,130 +1268,209 @@
             '<div class="form-group"><label class="form-label">Owner Email</label><input type="email" id="bzEmail" class="form-control" value="' + esc(biz ? biz.email : '') + '" /></div>' +
             '<div class="form-group"><label class="form-label">Status</label><select id="bzStatus" class="form-control"><option value="active"' + (!biz || biz.status === 'active' ? ' selected' : '') + '>Active</option><option value="inactive"' + (biz && biz.status === 'inactive' ? ' selected' : '') + '>Inactive</option></select></div>' +
           '</div>' +
-          '<div class="form-group"><label class="form-label">Logo URL (http/https or base64 data URI)</label><input id="bzLogo" class="form-control" value="' + esc(biz ? biz.logoUrl : '') + '" /></div>' +
+          '<div class="form-group"><label class="form-label">Business Logo (URL or Upload File)</label>' +
+            '<input id="bzLogo" class="form-control" value="' + esc(biz ? biz.logoUrl : '') + '" placeholder="https://..." oninput="updateBizLogoPrev()" />' +
+            '<div class="logo-upload-row"><input type="file" id="bzLogoFile" accept="image/*" style="font-size:12px;" onchange="compressBizLogo(event)" /><img id="bzLogoPrev" class="logo-preview-img" /><button type="button" id="bzClearLogo" class="btn btn-sm hidden" onclick="document.getElementById(\'bzLogo\').value=\'\';updateBizLogoPrev()">Clear</button></div>' +
+          '</div>' +
           '<div class="form-group"><label class="form-label">Address</label><input id="bzAddr" class="form-control" value="' + esc(biz ? biz.address : '') + '" /></div>' +
           '<div class="grid grid-2">' +
             '<div class="form-group"><label class="form-label">Google Maps Link</label><input id="bzMaps" class="form-control" value="' + esc(biz ? biz.mapsLink : '') + '" /></div>' +
             '<div class="form-group"><label class="form-label">Opening Hours</label><input id="bzHours" class="form-control" value="' + esc(oh) + '" placeholder="Mon-Sat 9AM-8PM" /></div>' +
           '</div>' +
           '<div class="form-group"><label class="form-label">Description</label><textarea id="bzDesc" class="form-control">' + esc(biz ? biz.description : '') + '</textarea></div>' +
-          '<div class="grid grid-2">' +
-            '<div class="form-group"><label class="form-label">Website URL</label><input id="bzWeb" class="form-control" value="' + esc(sl.website || '') + '" /></div>' +
-            '<div class="form-group"><label class="form-label">Instagram URL</label><input id="bzIg" class="form-control" value="' + esc(sl.instagram || '') + '" /></div>' +
+          '<div class="grid grid-3">' +
+            '<div class="form-group"><label class="form-label">Website</label><input id="bzWeb" class="form-control" value="' + esc(sl.website || '') + '" /></div>' +
+            '<div class="form-group"><label class="form-label">Instagram</label><input id="bzIg" class="form-control" value="' + esc(sl.instagram || '') + '" /></div>' +
+            '<div class="form-group"><label class="form-label">Facebook</label><input id="bzFb" class="form-control" value="' + esc(sl.facebook || '') + '" /></div>' +
+            '<div class="form-group"><label class="form-label">YouTube</label><input id="bzYt" class="form-control" value="' + esc(sl.youtube || '') + '" /></div>' +
+            '<div class="form-group"><label class="form-label">LinkedIn</label><input id="bzLi" class="form-control" value="' + esc(sl.linkedin || '') + '" /></div>' +
+            '<div class="form-group"><label class="form-label">X / Twitter</label><input id="bzTw" class="form-control" value="' + esc(sl.twitter || '') + '" /></div>' +
           '</div>' +
-          '<button type="submit" class="btn btn-primary">' + (biz ? 'Save Business' : 'Create Business') + '</button>' +
-        '</form>',
-        null, true
+          '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="submit" id="bzSaveBtn" class="btn btn-primary">' + (biz ? 'Save Business' : 'Create & Generate QR') + '</button></div>' +
+        '</form>', null, 'lg'
       );
-
+      updateBizLogoPrev();
       document.getElementById('bizForm').onsubmit = async function (e) {
         e.preventDefault();
+        var btn = document.getElementById('bzSaveBtn'); setBtnBusy(btn, true, 'Saving...');
         try {
           var socialLinks = {};
-          var w = document.getElementById('bzWeb').value.trim(), ig = document.getElementById('bzIg').value.trim();
-          if (w) socialLinks.website = w;
-          if (ig) socialLinks.instagram = ig;
+          [['website', 'bzWeb'], ['instagram', 'bzIg'], ['facebook', 'bzFb'], ['youtube', 'bzYt'], ['linkedin', 'bzLi'], ['twitter', 'bzTw']].forEach(function (pair) {
+            var v = document.getElementById(pair[1]).value.trim(); if (v) socialLinks[pair[0]] = v;
+          });
           var body = {
-            businessName: document.getElementById('bzName').value.trim(),
-            ownerName: document.getElementById('bzOwner').value.trim(),
-            category: document.getElementById('bzCat').value.trim(),
-            mobile: document.getElementById('bzMobile').value.trim(),
-            whatsapp: document.getElementById('bzWa').value.trim(),
-            email: document.getElementById('bzEmail').value.trim(),
-            logoUrl: document.getElementById('bzLogo').value.trim(),
-            address: document.getElementById('bzAddr').value.trim(),
-            mapsLink: document.getElementById('bzMaps').value.trim(),
-            openingHours: document.getElementById('bzHours').value.trim(),
-            description: document.getElementById('bzDesc').value.trim(),
-            socialLinks: socialLinks,
-            status: document.getElementById('bzStatus').value
+            businessName: document.getElementById('bzName').value.trim(), ownerName: document.getElementById('bzOwner').value.trim(),
+            category: document.getElementById('bzCat').value.trim(), mobile: document.getElementById('bzMobile').value.trim(),
+            whatsapp: document.getElementById('bzWa').value.trim(), email: document.getElementById('bzEmail').value.trim(),
+            logoUrl: document.getElementById('bzLogo').value.trim(), address: document.getElementById('bzAddr').value.trim(),
+            mapsLink: document.getElementById('bzMaps').value.trim(), openingHours: document.getElementById('bzHours').value.trim(),
+            description: document.getElementById('bzDesc').value.trim(), socialLinks: socialLinks, status: document.getElementById('bzStatus').value
           };
-          var agVal = document.getElementById('bzAgent').value;
-          if (agVal) body.agentId = agVal;
-          if (biz) { body.businessId = biz.businessId; await apiCall('updateBusiness', body); toast('Business updated.', 'success'); }
-          else { await apiCall('createBusiness', body); toast('Business registered.', 'success'); }
-          closeModal(); loadBusinesses();
+          var agVal = document.getElementById('bzAgent').value; if (agVal) body.agentId = agVal;
+          var res;
+          if (biz) { body.businessId = biz.businessId; res = await apiCall('updateBusiness', body); toast('Business updated.', 'success'); }
+          else { res = await apiCall('createBusiness', body); toast('Business registered!', 'success'); }
+          closeModal(); await loadBusinesses();
+          if (!biz && res.data) { state.businesses.unshift(res.data); openQrModal(res.data.businessId); }
         } catch (err) { toast(err.message, 'error'); }
+        finally { setBtnBusy(btn, false, biz ? 'Save Business' : 'Create & Generate QR'); }
       };
     }
 
+    function updateBizLogoPrev() {
+      var val = document.getElementById('bzLogo').value.trim(), img = document.getElementById('bzLogoPrev'), clr = document.getElementById('bzClearLogo');
+      if (val) { img.src = val; img.style.display = 'block'; clr.classList.remove('hidden'); }
+      else { img.src = ''; img.style.display = 'none'; clr.classList.add('hidden'); }
+    }
+
+    function compressBizLogo(e) {
+      var file = e.target.files[0]; if (!file || !file.type.startsWith('image/')) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var img = new Image();
+        img.onload = function () {
+          var max = 220, w = img.width, h = img.height;
+          if (w > max || h > max) { if (w > h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; } }
+          var c = document.createElement('canvas'); c.width = w; c.height = h;
+          var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+          var url = c.toDataURL('image/jpeg', 0.8);
+          if (url.length > 42000) url = c.toDataURL('image/jpeg', 0.55);
+          if (url.length > 44000) return toast('Image too large. Paste an image URL instead.', 'error');
+          document.getElementById('bzLogo').value = url; updateBizLogoPrev(); toast('Logo attached!', 'success');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     async function toggleBusinessStatus(businessId) {
-      try {
-        var res = await apiCall('toggleBusinessStatus', { businessId: businessId });
-        toast(res.message, 'success'); loadBusinesses();
-      } catch (err) { toast(err.message, 'error'); }
+      try { var res = await apiCall('toggleBusinessStatus', { businessId: businessId }); toast(res.message, 'success'); loadBusinesses(); }
+      catch (err) { toast(err.message, 'error'); }
     }
 
     async function deleteBusiness(businessId) {
-      if (!confirm('Delete business ' + businessId + '? This cannot be undone.')) return;
-      try {
-        await apiCall('deleteBusiness', { businessId: businessId });
-        toast('Business deleted.', 'success'); loadBusinesses();
-      } catch (err) { toast(err.message, 'error'); }
+      if (!confirm('Permanently delete business ' + businessId + '?')) return;
+      try { await apiCall('deleteBusiness', { businessId: businessId }); toast('Business deleted.', 'success'); loadBusinesses(); }
+      catch (err) { toast(err.message, 'error'); }
+    }
+
+    function getPublicProfileUrl(slug, serverQrUrl) {
+      var base = '';
+      if (serverQrUrl && /^https?:\/\//i.test(serverQrUrl) && !serverQrUrl.includes('rgs-qr-connect.vercel.app')) {
+        try { base = new URL(serverQrUrl).origin; } catch (ignore) {}
+      }
+      if (!base && window.location.origin && /^https?:\/\//i.test(window.location.origin)) base = window.location.origin;
+      if (!base) return serverQrUrl || ('profile.html?slug=' + encodeURIComponent(slug));
+      return base.replace(/\/+$/, '') + '/profile.html?slug=' + encodeURIComponent(slug);
     }
 
     function openQrModal(businessId) {
       var biz = state.businesses.find(function (x) { return x.businessId === businessId; });
-      if (!biz) return;
-      var qrUrl = biz.qrUrl || biz.slug;
-      var imgSrc = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=' + encodeURIComponent(qrUrl);
+      if (!biz) return toast('Load businesses list first.', 'info');
+      var publicUrl = getPublicProfileUrl(biz.slug, biz.qrUrl);
+      state.activeQrBiz = Object.assign({}, biz, { publicUrl: publicUrl });
       openModal('QR Code — ' + biz.businessName,
-        '<div style="text-align:center;">' +
-          '<img src="' + esc(imgSrc) + '" alt="QR Code" class="qr-img" />' +
-          '<p style="word-break:break-all;font-size:13px;"><strong>Public QR URL:</strong><br/><a href="' + esc(qrUrl) + '" target="_blank">' + esc(qrUrl) + '</a></p>' +
+        '<div class="qr-preview-box">' +
+          '<div><strong>' + esc(biz.businessName) + '</strong><div style="font-size:12px;color:var(--muted);">' + esc(biz.businessId) + ' · /' + esc(biz.slug) + '</div></div>' +
+          '<div id="qrCodeContainer"></div>' +
+          badge(biz.status) +
+          '<div style="width:100%;text-align:left;"><label class="form-label">Public QR Profile URL</label><div class="flex-row"><input class="form-control" readonly value="' + esc(publicUrl) + '" /><button class="btn btn-sm btn-primary" onclick="navigator.clipboard.writeText(\'' + esc(publicUrl) + '\');toast(\'Copied!\',\'success\')">Copy</button></div></div>' +
           '<div class="btn-group" style="justify-content:center;">' +
-            '<button class="btn btn-primary" onclick="navigator.clipboard.writeText(\'' + esc(qrUrl) + '\');toast(\'QR link copied!\',\'success\')">Copy Link</button>' +
-            '<a class="btn" href="' + esc(imgSrc) + '" download="' + esc(biz.slug) + '-qr.png" target="_blank">Download PNG</a>' +
+            '<a class="btn btn-sm" href="' + esc(publicUrl) + '" target="_blank">↗ Open Profile</a>' +
+            '<a class="btn btn-sm btn-success" href="https://wa.me/?text=' + encodeURIComponent('Digital QR profile for ' + biz.businessName + ': ' + publicUrl) + '" target="_blank">WhatsApp</a>' +
+            '<button class="btn btn-sm" onclick="downloadQrPng()">Download PNG</button>' +
+            '<button class="btn btn-sm btn-primary" onclick="downloadStandeeCard()">Printable Standee</button>' +
           '</div>' +
-        '</div>'
+        '</div>', null, 'sm'
       );
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(document.getElementById('qrCodeContainer'), { text: publicUrl, width: 200, height: 200, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+      }
+    }
+
+    function downloadQrPng() {
+      var c = document.querySelector('#qrCodeContainer canvas');
+      if (!c) return;
+      var a = document.createElement('a'); a.href = c.toDataURL('image/png');
+      a.download = (state.activeQrBiz ? state.activeQrBiz.slug : 'qr') + '-qr.png'; a.click();
+    }
+
+    function downloadStandeeCard() {
+      var qrCanvas = document.querySelector('#qrCodeContainer canvas'), biz = state.activeQrBiz;
+      if (!qrCanvas || !biz) return;
+      var card = document.createElement('canvas'); card.width = 800; card.height = 1040;
+      var ctx = card.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 800, 1040);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 800, 190);
+      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('RGS QR CONNECT', 400, 58);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 38px sans-serif'; ctx.fillText((biz.businessName || '').slice(0, 28), 400, 118);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '22px sans-serif'; ctx.fillText((biz.category || 'Business').toUpperCase(), 400, 160);
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 4; ctx.strokeRect(175, 250, 450, 450); ctx.drawImage(qrCanvas, 200, 275, 400, 400);
+      ctx.fillStyle = '#2563eb'; ctx.font = 'bold 26px sans-serif'; ctx.fillText('SCAN TO VIEW DIGITAL PROFILE', 400, 765);
+      ctx.fillStyle = '#475569'; ctx.font = '20px sans-serif'; ctx.fillText('Call · WhatsApp · Location · Hours · Socials', 400, 808);
+      if (biz.mobile) { ctx.fillStyle = '#0f172a'; ctx.font = 'bold 24px sans-serif'; ctx.fillText('Contact: ' + biz.mobile, 400, 875); }
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 940, 800, 100);
+      ctx.fillStyle = '#64748b'; ctx.font = '18px sans-serif'; ctx.fillText(biz.publicUrl.slice(0, 68), 400, 985);
+      ctx.fillText('ID: ' + biz.businessId + '  |  Slug: ' + biz.slug, 400, 1015);
+      var a = document.createElement('a'); a.href = card.toDataURL('image/png'); a.download = biz.slug + '-standee.png'; a.click();
+    }
+
+    async function viewBusinessStats(businessId) {
+      try {
+        var res = await apiCall('getBusinessAnalytics', { businessId: businessId, days: 30 }), d = res.data, s = d.summary;
+        openModal('Scan Analytics — ' + d.business.businessName,
+          '<div class="grid grid-4" style="margin-bottom:16px;">' +
+            statCard('Total Scans', s.totalScans, 'Lifetime', 'blue', '<path d="M3 3v18h18"/>') +
+            statCard('Today', s.scansToday, 'Today', 'green', '<circle cx="12" cy="12" r="10"/>') +
+            statCard('7 Days', s.scansLast7Days, 'Rolling', 'indigo', '<path d="M18 17V9"/>') +
+            statCard('30 Days', s.scansLast30Days, 'Rolling', 'amber', '<path d="M13 17V5"/>') +
+          '</div>' +
+          '<div class="card"><div class="card-header"><h4 class="card-title">30-Day Scan Trend</h4></div><div id="mBizTrend" class="svg-chart-wrap"></div></div>' +
+          '<div class="grid grid-2">' +
+            '<div class="card"><div class="card-header"><h4 class="card-title">Devices</h4></div><div id="mBizDev"></div></div>' +
+            '<div class="card"><div class="card-header"><h4 class="card-title">Browsers</h4></div><div id="mBizBr"></div></div>' +
+          '</div>', null, 'lg'
+        );
+        renderTrendChart('mBizTrend', d.dailyTrend || []);
+        renderBreakdownBars('mBizDev', d.deviceBreakdown || {});
+        renderBreakdownBars('mBizBr', d.browserBreakdown || {});
+      } catch (err) { toast(err.message, 'error'); }
     }
 
     async function openBusinessThemesModal(businessId) {
       try {
-        var res = await apiCall('getBusinessPurchasedThemes', { businessId: businessId });
-        var d = res.data, list = d.themes || [];
+        var res = await apiCall('getBusinessPurchasedThemes', { businessId: businessId }), d = res.data, list = d.themes || [];
         var rows = list.map(function (t) {
           return [
             '<strong>' + esc(t.name) + '</strong><div style="font-size:11px;color:var(--muted);">' + esc(t.themeId) + '</div>',
             t.isFree ? '<span class="badge badge-active">FREE</span>' : (esc(t.price) + ' ' + esc(t.currency)),
-            t.isActiveOnBusiness ? '<span class="badge badge-approved">Active</span>' : '<span class="badge badge-neutral">Available</span>',
+            t.isActiveOnBusiness ? '<span class="badge badge-approved">Active</span>' : '<span class="badge badge-neutral">Owned</span>',
             t.isActiveOnBusiness
               ? '<button class="btn btn-sm" onclick="deactivateBizTheme(\'' + esc(businessId) + '\')">Reset Default</button>'
               : '<button class="btn btn-sm btn-primary" onclick="activateBizTheme(\'' + esc(businessId) + '\',\'' + esc(t.themeId) + '\')">Activate</button>'
           ];
         });
         openModal('Business Themes — ' + businessId,
-          '<div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">' +
+          '<div style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
             '<span>Active Theme: <strong>' + esc(d.activeThemeId || 'Default Built-In') + '</strong></span>' +
             (d.activeThemeId ? '<button class="btn btn-sm" onclick="deactivateBizTheme(\'' + esc(businessId) + '\')">Reset to Default</button>' : '') +
-          '</div>' +
-          '<div class="table-wrap">' + buildSimpleTable(['Theme', 'Price', 'State', 'Action'], rows) + '</div>',
-          null, true
+          '</div><div class="table-wrap">' + buildTable(['Theme', 'Price', 'State', 'Action'], rows) + '</div>',
+          null, 'lg'
         );
       } catch (err) { toast(err.message, 'error'); }
     }
 
     async function activateBizTheme(businessId, themeId) {
-      try {
-        await apiCall('activateBusinessTheme', { businessId: businessId, themeId: themeId });
-        toast('Theme activated on business!', 'success');
-        openBusinessThemesModal(businessId);
-        loadBusinesses();
-      } catch (err) { toast(err.message, 'error'); }
+      try { await apiCall('activateBusinessTheme', { businessId: businessId, themeId: themeId }); toast('Theme activated!', 'success'); openBusinessThemesModal(businessId); loadBusinesses(); }
+      catch (err) { toast(err.message, 'error'); }
     }
 
     async function deactivateBizTheme(businessId) {
-      try {
-        await apiCall('deactivateBusinessTheme', { businessId: businessId });
-        toast('Business reset to default theme.', 'success');
-        openBusinessThemesModal(businessId);
-        loadBusinesses();
-      } catch (err) { toast(err.message, 'error'); }
+      try { await apiCall('deactivateBusinessTheme', { businessId: businessId }); toast('Reset to default theme.', 'success'); openBusinessThemesModal(businessId); loadBusinesses(); }
+      catch (err) { toast(err.message, 'error'); }
     }
 
     /* ======================== THEMES & MODERATION ======================== */
-
     async function loadThemes() {
       try {
         var res = await apiCall('getAllThemes', {
@@ -1172,21 +1479,21 @@
           status: document.getElementById('themeStatusFilter').value
         });
         state.themes = res.data.themes || [];
-        document.getElementById('themesTableWrap').innerHTML = buildSimpleTable(
+        document.getElementById('themesTableWrap').innerHTML = buildTable(
           ['Theme', 'Creator', 'Price', 'Approval', 'Status', 'Sales', 'Actions'],
           state.themes.map(function (t) {
             return [
-              '<strong>' + esc(t.name) + '</strong><div style="font-size:11px;color:var(--muted);">' + esc(t.themeId) + ' • ' + esc(t.category) + '</div>',
+              '<strong>' + esc(t.name) + '</strong><div style="font-size:11px;color:var(--muted);">' + esc(t.themeId) + ' · ' + esc(t.category) + '</div>',
               esc(t.ownerName) + '<div style="font-size:11px;color:var(--muted);">' + esc(t.ownerRole) + '</div>',
               t.isFree ? '<span class="badge badge-active">Free</span>' : '<strong>' + esc(t.price) + ' ' + esc(t.currency) + '</strong>',
-              badge(t.approvalStatus),
+              badge(t.approvalStatus) + (t.rejectionReason ? '<div style="font-size:11px;color:var(--danger);">' + esc(t.rejectionReason) + '</div>' : ''),
               badge(t.status),
-              t.totalPurchases,
+              '<strong>' + t.totalPurchases + '</strong>',
               '<div class="btn-group">' +
                 '<button class="btn btn-sm" onclick="previewThemeModal(\'' + esc(t.themeId) + '\')">Preview</button>' +
                 '<button class="btn btn-sm" onclick="openThemeModal(\'' + esc(t.themeId) + '\')">Edit</button>' +
                 (t.approvalStatus !== 'approved' ? '<button class="btn btn-sm btn-success" onclick="moderateTheme(\'' + esc(t.themeId) + '\',\'approve\')">Approve</button>' : '') +
-                (t.approvalStatus !== 'rejected' ? '<button class="btn btn-sm" onclick="rejectThemePrompt(\'' + esc(t.themeId) + '\')">Reject</button>' : '') +
+                (t.approvalStatus !== 'rejected' ? '<button class="btn btn-sm btn-warning" onclick="openRejectThemeModal(\'' + esc(t.themeId) + '\')">Reject</button>' : '') +
                 '<button class="btn btn-sm" onclick="toggleThemeBlock(\'' + esc(t.themeId) + '\',\'' + esc(t.status) + '\')">' + (t.status === 'blocked' ? 'Unblock' : 'Block') + '</button>' +
                 '<button class="btn btn-sm btn-danger" onclick="deleteTheme(\'' + esc(t.themeId) + '\')">Remove</button>' +
               '</div>'
@@ -1208,104 +1515,100 @@
           '</div>' +
           '<div class="form-group"><label class="form-label">Description</label><textarea id="thDesc" class="form-control">' + esc(th ? th.description : '') + '</textarea></div>' +
           '<div class="form-group"><label class="form-label">Preview Image URL</label><input id="thImg" class="form-control" value="' + esc(th ? th.previewImageUrl : '') + '" /></div>' +
-          '<div class="form-group"><label class="form-label">HTML Code *</label><textarea id="thHtml" class="form-control code-area" required>' + esc(th ? th.htmlCode : '<div class="profile-card">\n  <h1>{{businessName}}</h1>\n  <p>{{category}} • {{ownerName}}</p>\n  <p>{{description}}</p>\n  <a href="tel:{{mobile}}">Call {{mobile}}</a>\n</div>') + '</textarea></div>' +
-          '<div class="form-group"><label class="form-label">CSS Styles</label><textarea id="thCss" class="form-control code-area">' + esc(th ? th.cssCode : '.profile-card{font-family:sans-serif;padding:24px;border:1px solid #e2e8f0;border-radius:12px;}') + '</textarea></div>' +
+          '<div class="form-group"><label class="form-label">HTML Template * (placeholders: {{businessName}}, {{ownerName}}, {{category}}, {{mobile}}, {{whatsappUrl}}, {{address}}, {{description}}, {{logoUrl}})</label>' +
+            '<textarea id="thHtml" class="form-control code-area" required>' + esc(th ? th.htmlCode : '<div class="card">\n  <h1>{{businessName}}</h1>\n  <p>{{category}} · {{ownerName}}</p>\n  <p>{{description}}</p>\n  <a class="btn" href="{{telHref}}">Call {{mobile}}</a>\n</div>') + '</textarea></div>' +
+          '<div class="form-group"><label class="form-label">CSS Styles</label><textarea id="thCss" class="form-control code-area">' + esc(th ? th.cssCode : 'body{font-family:sans-serif;background:#fff;padding:24px;color:#0f172a;}\n.card{max-width:480px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:14px;}\n.btn{display:inline-block;padding:10px 16px;background:#2563eb;color:#fff;border-radius:8px;text-decoration:none;}') + '</textarea></div>' +
           '<div class="form-group"><label class="form-label">JavaScript Code</label><textarea id="thJs" class="form-control code-area">' + esc(th ? th.jsCode : '') + '</textarea></div>' +
-          '<button type="submit" class="btn btn-primary">' + (th ? 'Save Theme' : 'Publish Theme') + '</button>' +
-        '</form>',
-        null, true
+          '<div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="submit" id="thSaveBtn" class="btn btn-primary">' + (th ? 'Save Theme' : 'Publish Theme') + '</button></div>' +
+        '</form>', null, 'lg'
       );
       document.getElementById('themeForm').onsubmit = async function (e) {
         e.preventDefault();
+        var btn = document.getElementById('thSaveBtn'); setBtnBusy(btn, true, 'Saving...');
         try {
           var price = parseFloat(document.getElementById('thPrice').value || '0');
           var body = {
-            name: document.getElementById('thName').value.trim(),
-            category: document.getElementById('thCat').value.trim(),
-            price: price,
-            isFree: price <= 0,
-            currency: document.getElementById('thCurr').value.trim().toUpperCase(),
-            description: document.getElementById('thDesc').value.trim(),
-            previewImageUrl: document.getElementById('thImg').value.trim(),
-            htmlCode: document.getElementById('thHtml').value,
-            cssCode: document.getElementById('thCss').value,
-            jsCode: document.getElementById('thJs').value
+            name: document.getElementById('thName').value.trim(), category: document.getElementById('thCat').value.trim(),
+            price: price, isFree: price <= 0, currency: document.getElementById('thCurr').value.trim().toUpperCase(),
+            description: document.getElementById('thDesc').value.trim(), previewImageUrl: document.getElementById('thImg').value.trim(),
+            htmlCode: document.getElementById('thHtml').value, cssCode: document.getElementById('thCss').value, jsCode: document.getElementById('thJs').value
           };
           if (th) { body.themeId = th.themeId; await apiCall('updateTheme', body); toast('Theme updated.', 'success'); }
           else { await apiCall('createTheme', body); toast('Theme created.', 'success'); }
           closeModal(); loadThemes();
         } catch (err) { toast(err.message, 'error'); }
+        finally { setBtnBusy(btn, false, th ? 'Save Theme' : 'Publish Theme'); }
       };
     }
 
     function previewThemeModal(themeId) {
       var th = state.themes.find(function (x) { return x.themeId === themeId; });
       if (!th) return;
-      var sampleHtml = (th.htmlCode || '')
-        .replace(/\{\{businessName\}\}/g, 'Reyaz General Store')
-        .replace(/\{\{ownerName\}\}/g, 'Reyaz Ahmad')
-        .replace(/\{\{category\}\}/g, 'Retail Store')
-        .replace(/\{\{mobile\}\}/g, '+91 9999999999')
+      var html = (th.htmlCode || '')
+        .replace(/\{\{businessName\}\}/g, 'Reyaz General Store').replace(/\{\{ownerName\}\}/g, 'Reyaz Ahmad')
+        .replace(/\{\{category\}\}/g, 'Retail Store').replace(/\{\{mobile\}\}/g, '+91 9999999999')
+        .replace(/\{\{telHref\}\}/g, 'tel:+919999999999').replace(/\{\{whatsappUrl\}\}/g, '#')
         .replace(/\{\{description\}\}/g, 'Sample business profile live preview.');
-      var doc = '<!DOCTYPE html><html><head><style>' + (th.cssCode || '') + '</style></head><body>' + sampleHtml + '<script>' + (th.jsCode || '').replace(/<\/script>/gi, '<\\/script>') + '<\/script></body></html>';
-      openModal('Preview: ' + th.name,
-        '<p style="color:var(--muted);margin-top:0;">' + esc(th.description || '') + '</p>' +
-        '<iframe id="themePreviewIframe" class="preview-frame" sandbox="allow-scripts"></iframe>',
-        null, true
+      var doc = '<!DOCTYPE html><html><head><style>' + (th.cssCode || '') + '</style></head><body>' + html + '<script>' + (th.jsCode || '').replace(/<\/script>/gi, '<\\/script>') + '<\/script></body></html>';
+      openModal('Live Preview — ' + th.name,
+        '<p style="color:var(--muted);margin-bottom:12px;">' + esc(th.description || '') + '</p>' +
+        '<iframe id="themePreviewIframe" class="preview-frame" sandbox="allow-scripts"></iframe>', null, 'lg'
       );
       document.getElementById('themePreviewIframe').srcdoc = doc;
     }
 
     async function moderateTheme(themeId, mode, reason) {
       try {
-        var action = mode === 'approve' ? 'approveTheme' : 'rejectTheme';
-        var res = await apiCall(action, { themeId: themeId, reason: reason || '' });
+        var res = await apiCall(mode === 'approve' ? 'approveTheme' : 'rejectTheme', { themeId: themeId, reason: reason || '' });
         toast(res.message, 'success'); loadThemes(); loadDashboard();
       } catch (err) { toast(err.message, 'error'); }
     }
 
-    function rejectThemePrompt(themeId) {
-      var reason = prompt('Enter rejection reason (optional):', '');
-      if (reason === null) return;
-      moderateTheme(themeId, 'reject', reason);
+    function openRejectThemeModal(themeId) {
+      openModal('Reject Theme (' + themeId + ')',
+        '<form id="rejForm">' +
+          '<div class="form-group"><label class="form-label">Rejection Reason (sent to Agent)</label><textarea id="rejReason" class="form-control" placeholder="Explain what needs to be fixed..." required></textarea></div>' +
+          '<div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-danger">Reject Theme</button></div>' +
+        '</form>', null, 'sm'
+      );
+      document.getElementById('rejForm').onsubmit = async function (e) {
+        e.preventDefault();
+        await moderateTheme(themeId, 'reject', document.getElementById('rejReason').value.trim());
+        closeModal();
+      };
     }
 
     async function toggleThemeBlock(themeId, currentStatus) {
-      try {
-        var action = currentStatus === 'blocked' ? 'activateTheme' : 'blockTheme';
-        var res = await apiCall(action, { themeId: themeId });
-        toast(res.message, 'success'); loadThemes();
-      } catch (err) { toast(err.message, 'error'); }
+      try { var res = await apiCall(currentStatus === 'blocked' ? 'activateTheme' : 'blockTheme', { themeId: themeId }); toast(res.message, 'success'); loadThemes(); }
+      catch (err) { toast(err.message, 'error'); }
     }
 
     async function deleteTheme(themeId) {
-      if (!confirm('Remove theme ' + themeId + '? Existing paid buyers retain access unless hard deleted.')) return;
-      try {
-        var res = await apiCall('deleteTheme', { themeId: themeId });
-        toast(res.message, 'success'); loadThemes();
-      } catch (err) { toast(err.message, 'error'); }
+      if (!confirm('Remove theme ' + themeId + '? Existing paid purchasers retain access.')) return;
+      try { var res = await apiCall('deleteTheme', { themeId: themeId }); toast(res.message, 'success'); loadThemes(); }
+      catch (err) { toast(err.message, 'error'); }
     }
 
-    /* ======================== THEME PURCHASES & CHECKOUT ======================== */
-
+    /* ======================== PURCHASES & RGS PAYMENTS BANK CHECKOUT ======================== */
     async function loadPurchases() {
       try {
         var res = await apiCall('getThemePurchases', {
           status: document.getElementById('purStatusFilter').value,
-          businessId: document.getElementById('purBizFilter').value.trim()
+          businessId: document.getElementById('purBizFilter').value.trim(),
+          themeId: document.getElementById('purThemeFilter').value.trim()
         });
         state.purchases = res.data.purchases || [];
-        document.getElementById('purchasesTableWrap').innerHTML = buildSimpleTable(
+        document.getElementById('purchasesTableWrap').innerHTML = buildTable(
           ['Purchase ID', 'Business', 'Theme', 'Amount', 'Gateway / Order', 'Status', 'Date', 'Actions'],
           state.purchases.map(function (p) {
             return [
               '<strong>' + esc(p.purchaseId) + '</strong>',
               esc(p.businessName || p.businessId) + '<div style="font-size:11px;color:var(--muted);">' + esc(p.businessId) + '</div>',
               esc(p.themeName || p.themeId),
-              p.amount <= 0 ? 'FREE' : (esc(p.amount) + ' ' + esc(p.currency)),
+              p.amount <= 0 ? '<span class="badge badge-active">FREE</span>' : '<strong>' + esc(p.amount) + ' ' + esc(p.currency) + '</strong>',
               esc(p.paymentGateway) + '<div style="font-size:11px;color:var(--muted);">' + esc(p.orderId) + '</div>',
               badge(p.status),
-              esc(fmtDate(p.purchasedAt || p.createdAt)),
+              '<span style="font-size:12px;">' + esc(fmtDate(p.purchasedAt || p.createdAt)) + '</span>',
               p.status === 'pending' && p.paymentGateway === 'RGS_PAY'
                 ? '<button class="btn btn-sm btn-primary" onclick="verifyPendingRgsPurchase(\'' + esc(p.purchaseId) + '\')">Verify RGS Pay</button>'
                 : '<span style="font-size:11px;color:var(--muted);">' + esc(p.paymentId || '—') + '</span>'
@@ -1315,63 +1618,112 @@
       } catch (err) { toast(err.message, 'error'); }
     }
 
-    async function verifyPendingRgsPurchase(purchaseId) {
+    async function verifyPendingRgsPurchase(purchaseId, closeOnSuccess) {
       try {
-        var res = await apiCall('verifyThemePayment', { purchaseId: purchaseId });
-        toast(res.message, 'success'); loadPurchases(); loadBusinesses();
+        var res = await apiCall('verifyThemePayment', { purchaseId: purchaseId, rgsBankToken: state.rgsBuyerSession.token || undefined });
+        toast(res.message, 'success');
+        if (closeOnSuccess) closeModal();
+        loadPurchases(); loadBusinesses();
       } catch (err) { toast(err.message, 'error'); }
     }
 
     async function openAdminPurchaseModal() {
       try {
-        if (!state.businesses.length) {
-          var bRes = await apiCall('getAllBusinesses', {}); state.businesses = bRes.data.businesses || [];
-        }
-        if (!state.themes.length) {
-          var tRes = await apiCall('getAllThemes', {}); state.themes = tRes.data.themes || [];
-        }
-        var approvedThemes = state.themes.filter(function (t) { return t.approvalStatus === 'approved' && t.status === 'active'; });
-        openModal('Purchase / Assign Theme for Business',
+        if (!state.businesses.length) { var bR = await apiCall('getAllBusinesses', {}); state.businesses = bR.data.businesses || []; }
+        if (!state.themes.length) { var tR = await apiCall('getAllThemes', {}); state.themes = tR.data.themes || []; }
+        var approved = state.themes.filter(function (t) { return t.approvalStatus === 'approved' && t.status === 'active'; });
+        openModal('Purchase / Assign Theme',
           '<form id="admPurForm">' +
             '<div class="form-group"><label class="form-label">Select Business</label><select id="purBizId" class="form-control" required>' +
               state.businesses.map(function (b) { return '<option value="' + esc(b.businessId) + '">' + esc(b.businessName) + ' (' + esc(b.businessId) + ')</option>'; }).join('') +
             '</select></div>' +
             '<div class="form-group"><label class="form-label">Select Approved Theme</label><select id="purThemeId" class="form-control" required>' +
-              approvedThemes.map(function (t) { return '<option value="' + esc(t.themeId) + '">' + esc(t.name) + ' — ' + (t.isFree ? 'FREE' : (t.price + ' ' + t.currency)) + '</option>'; }).join('') +
+              approved.map(function (t) { return '<option value="' + esc(t.themeId) + '">' + esc(t.name) + ' — ' + (t.isFree ? 'FREE' : (t.price + ' ' + t.currency)) + '</option>'; }).join('') +
             '</select></div>' +
-            '<div class="form-group"><label class="form-label">Payment Mode (for paid themes via RGS Payments Bank)</label>' +
-              '<select id="purMode" class="form-control"><option value="QR">Dynamic QR Payment</option><option value="INSTANT">Instant RGS Bank Pay</option></select></div>' +
-            '<button type="submit" class="btn btn-primary">Initiate Order / Activate Free Theme</button>' +
-          '</form><div id="purCheckoutBox" style="margin-top:16px;"></div>'
+            '<div class="form-group"><label class="form-label">RGS Payments Bank Mode (Paid Themes)</label>' +
+              '<select id="purMode" class="form-control"><option value="QR">Dynamic QR Payment</option><option value="INSTANT">Instant RGS Bank Pay (OTP + T-PIN)</option></select></div>' +
+            '<button type="submit" id="admPurBtn" class="btn btn-primary" style="width:100%;">Initiate Order / Activate Free Theme</button>' +
+          '</form><div id="purCheckoutBox" style="margin-top:16px;"></div>', null, 'sm'
         );
         document.getElementById('admPurForm').onsubmit = async function (e) {
           e.preventDefault();
+          var btn = document.getElementById('admPurBtn'); setBtnBusy(btn, true, 'Creating order...');
           try {
+            var mode = document.getElementById('purMode').value;
             var res = await apiCall('initiateThemePurchase', {
               businessId: document.getElementById('purBizId').value,
               themeId: document.getElementById('purThemeId').value,
               paymentGateway: 'RGS_PAY',
-              paymentMode: document.getElementById('purMode').value
+              paymentMode: mode
             });
             if (!res.data.requiresPayment && res.data.activated) {
               toast(res.message, 'success'); closeModal(); loadPurchases(); loadBusinesses(); return;
             }
-            var cfg = res.data.paymentConfig, purId = res.data.purchase.purchaseId;
-            var qrImg = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(cfg.qrPayload || cfg.rgsQrPayload);
-            document.getElementById('purCheckoutBox').innerHTML =
-              '<div class="card" style="text-align:center;">' +
-                '<img src="' + esc(qrImg) + '" class="qr-img" />' +
-                '<p><strong>Amount:</strong> ' + esc(cfg.amount) + ' ' + esc(cfg.currency) + '<br/><strong>Session ID:</strong> ' + esc(cfg.sessionId) + '</p>' +
-                '<button class="btn btn-success" onclick="verifyPendingRgsPurchase(\'' + esc(purId) + '\');closeModal();">Check & Verify Payment</button>' +
+            var cfg = res.data.paymentConfig, purId = res.data.purchase.purchaseId, box = document.getElementById('purCheckoutBox');
+            document.getElementById('admPurForm').classList.add('hidden');
+            if (mode === 'QR') {
+              box.innerHTML = '<div class="qr-preview-box">' +
+                '<div><strong>Scan via RGS Payments Bank</strong><div style="font-size:12px;color:var(--muted);">Amount: ' + esc(cfg.amount) + ' ' + esc(cfg.currency) + '</div></div>' +
+                '<div id="rgsAdminQrBox"></div>' +
+                '<div style="font-size:11px;color:var(--muted);">Session: ' + esc(cfg.sessionId) + '</div>' +
+                '<button class="btn btn-success" style="width:100%;" onclick="verifyPendingRgsPurchase(\'' + esc(purId) + '\', true)">Verify Payment & Activate</button>' +
               '</div>';
+              if (typeof QRCode !== 'undefined') new QRCode(document.getElementById('rgsAdminQrBox'), { text: cfg.qrPayload || cfg.rgsQrPayload, width: 190, height: 190 });
+            } else {
+              box.innerHTML =
+                '<div class="box-panel">' +
+                  '<div style="font-size:12px;font-weight:700;margin-bottom:8px;">1. Connect Payer RGS Bank Account</div>' +
+                  '<div class="form-group"><input id="abId" class="form-control" placeholder="RGS Account / Mobile / Email" value="' + esc(state.rgsBuyerSession.accountNumber) + '" /></div>' +
+                  '<div class="flex-row" style="margin-bottom:8px;">' +
+                    '<button type="button" class="btn btn-sm btn-primary" onclick="sendBuyerRgsOtp()">Send OTP</button>' +
+                    '<input id="abOtp" class="form-control" maxlength="6" placeholder="6-digit OTP" style="width:120px;" />' +
+                    '<button type="button" class="btn btn-sm btn-success" onclick="verifyBuyerRgsOtp()">Connect</button>' +
+                  '</div>' +
+                  '<div id="abStat" style="font-size:11px;color:var(--muted);">' + (state.rgsBuyerSession.token ? 'Connected: ' + esc(state.rgsBuyerSession.accountNumber) : 'Not connected') + '</div>' +
+                '</div>' +
+                '<div class="form-group"><label class="form-label">2. 4-Digit RGS T-PIN</label><input id="abTpin" type="password" maxlength="4" class="form-control" placeholder="••••" /></div>' +
+                '<div id="abTxnOtpWrap" class="form-group hidden"><label class="form-label">Transfer OTP (Required >= ₹5000)</label><div class="flex-row"><input id="abTxnOtp" class="form-control" maxlength="6" placeholder="6-digit OTP" /><button type="button" class="btn btn-sm" onclick="reqBuyerTxnOtp(' + Number(cfg.amount) + ')">Get OTP</button></div></div>' +
+                '<button type="button" class="btn btn-success" style="width:100%;" onclick="submitInstantAdminPay(\'' + esc(purId) + '\',' + Number(cfg.amount) + ')">Pay Instantly & Activate</button>';
+            }
             loadPurchases();
           } catch (err) { toast(err.message, 'error'); }
+          finally { setBtnBusy(btn, false, 'Initiate Order / Activate Free Theme'); }
         };
       } catch (err) { toast(err.message, 'error'); }
     }
 
-    /* ======================== LOGS ======================== */
+    async function sendBuyerRgsOtp() {
+      try { var r = await apiCall('rgsBankRequestOtp', { identifier: document.getElementById('abId').value.trim() }); toast(r.message, 'success'); }
+      catch (e) { toast(e.message, 'error'); }
+    }
+    async function verifyBuyerRgsOtp() {
+      try {
+        var r = await apiCall('rgsBankVerifyOtp', { identifier: document.getElementById('abId').value.trim(), otp: document.getElementById('abOtp').value.trim() });
+        state.rgsBuyerSession = { token: r.data.authToken, accountNumber: r.data.userData.AccountNumber };
+        document.getElementById('abStat').textContent = 'Connected: ' + state.rgsBuyerSession.accountNumber;
+        toast('RGS Bank account connected!', 'success');
+      } catch (e) { toast(e.message, 'error'); }
+    }
+    async function reqBuyerTxnOtp(amt) {
+      try { var r = await apiCall('rgsBankRequestTransferOtp', { rgsBankToken: state.rgsBuyerSession.token, rgsAccountNumber: state.rgsBuyerSession.accountNumber, amount: amt }); toast(r.message, 'success'); }
+      catch (e) { toast(e.message, 'error'); }
+    }
+    async function submitInstantAdminPay(purchaseId, amt) {
+      if (!state.rgsBuyerSession.token) return toast('Connect payer RGS Bank account first.', 'error');
+      try {
+        var r = await apiCall('payThemeInstant', {
+          purchaseId: purchaseId, rgsBankToken: state.rgsBuyerSession.token,
+          rgsAccountNumber: state.rgsBuyerSession.accountNumber, tpin: document.getElementById('abTpin').value.trim(),
+          otp: document.getElementById('abTxnOtp').value.trim()
+        });
+        toast(r.message, 'success'); closeModal(); loadPurchases(); loadBusinesses();
+      } catch (err) {
+        if (err.code === 'OTP_REQUIRED') { document.getElementById('abTxnOtpWrap').classList.remove('hidden'); reqBuyerTxnOtp(amt); }
+        toast(err.message, 'error');
+      }
+    }
 
+    /* ======================== LOGS WITH PAGINATION ======================== */
     function switchLogSubTab(which) {
       document.getElementById('logTabActivity').classList.toggle('active', which === 'activity');
       document.getElementById('logTabEmail').classList.toggle('active', which === 'email');
@@ -1381,21 +1733,27 @@
     }
 
     function loadLogsTab() {
-      if (!document.getElementById('emailLogsPanel').classList.contains('hidden')) loadEmailLogs();
-      else loadActivityLogs();
+      if (!document.getElementById('emailLogsPanel').classList.contains('hidden')) loadEmailLogs(); else loadActivityLogs();
     }
+
+    function pageLogs(dir) { state.logOffset = Math.max(0, state.logOffset + dir * state.pageSize); loadActivityLogs(); }
+    function pageEmailLogs(dir) { state.emailOffset = Math.max(0, state.emailOffset + dir * state.pageSize); loadEmailLogs(); }
 
     async function loadActivityLogs() {
       try {
         var res = await apiCall('getActivityLogs', {
-          limit: 100,
+          limit: state.pageSize, offset: state.logOffset,
           actorRole: document.getElementById('logRoleFilter').value,
           actionFilter: document.getElementById('logActionFilter').value.trim()
         });
-        document.getElementById('activityLogsWrap').innerHTML = buildSimpleTable(
+        var d = res.data;
+        document.getElementById('logPrevBtn').disabled = state.logOffset <= 0;
+        document.getElementById('logNextBtn').disabled = (state.logOffset + state.pageSize) >= d.total;
+        document.getElementById('logPageInfo').textContent = (d.total ? (state.logOffset + 1) : 0) + '–' + Math.min(state.logOffset + state.pageSize, d.total) + ' of ' + d.total;
+        document.getElementById('activityLogsWrap').innerHTML = buildTable(
           ['Timestamp', 'Actor', 'Role', 'Action', 'Target', 'Details'],
-          (res.data.logs || []).map(function (l) {
-            return [esc(fmtDate(l.timestamp)), esc(l.actorName), '<span class="badge badge-neutral">' + esc(l.actorRole) + '</span>', '<strong>' + esc(l.action) + '</strong>', esc(l.targetId), esc(l.details)];
+          (d.logs || []).map(function (l) {
+            return ['<span style="white-space:nowrap;font-size:12px;">' + esc(fmtDate(l.timestamp)) + '</span>', esc(l.actorName), '<span class="badge badge-neutral">' + esc(l.actorRole) + '</span>', '<strong>' + esc(l.action) + '</strong>', esc(l.targetId || '—'), esc(l.details)];
           })
         );
       } catch (err) { toast(err.message, 'error'); }
@@ -1404,39 +1762,46 @@
     async function loadEmailLogs() {
       try {
         var res = await apiCall('getEmailLogs', {
-          limit: 100,
+          limit: state.pageSize, offset: state.emailOffset,
           status: document.getElementById('emailStatusFilter').value,
           eventType: document.getElementById('emailTypeFilter').value.trim()
         });
-        document.getElementById('emailLogsWrap').innerHTML = buildSimpleTable(
+        var d = res.data;
+        document.getElementById('emailPrevBtn').disabled = state.emailOffset <= 0;
+        document.getElementById('emailNextBtn').disabled = (state.emailOffset + state.pageSize) >= d.total;
+        document.getElementById('emailPageInfo').textContent = (d.total ? (state.emailOffset + 1) : 0) + '–' + Math.min(state.emailOffset + state.pageSize, d.total) + ' of ' + d.total;
+        document.getElementById('emailLogsWrap').innerHTML = buildTable(
           ['Timestamp', 'Event', 'Recipient', 'Subject', 'Status', 'Error'],
-          (res.data.logs || []).map(function (l) {
-            return [esc(fmtDate(l.timestamp)), '<strong>' + esc(l.eventType) + '</strong>', esc(l.recipientEmail), esc(l.subject), badge(l.status), esc(l.errorMessage || '—')];
+          (d.logs || []).map(function (l) {
+            return ['<span style="white-space:nowrap;font-size:12px;">' + esc(fmtDate(l.timestamp)) + '</span>', '<strong>' + esc(l.eventType) + '</strong>', esc(l.recipientEmail), esc(l.subject), badge(l.status), esc(l.errorMessage || '—')];
           })
         );
       } catch (err) { toast(err.message, 'error'); }
     }
 
-    /* ======================== SETTINGS & RGS BANK MERCHANT ======================== */
-
+    /* ======================== SETTINGS, RGS BANK & PASSWORD ======================== */
     async function loadSettings() {
       try {
         var res = await apiCall('getSettings', {});
         state.settings = res.data.settings || {};
-        var s = state.settings;
-        var boolKeys = ['allowAgentSelfDeleteBusiness', 'requireBusinessOwnerOtp', 'marketplaceEnabled', 'requireThemeApproval', 'allowAgentPaidThemes', 'emailNotificationsEnabled'];
-        var keys = Object.keys(s);
-        var html = keys.map(function (k) {
-          if (boolKeys.indexOf(k) !== -1) {
-            return '<div class="form-group"><label class="form-label">' + esc(k) + '</label>' +
-              '<select data-setting-key="' + esc(k) + '" class="form-control">' +
-              '<option value="true"' + (String(s[k]) === 'true' ? ' selected' : '') + '>true</option>' +
-              '<option value="false"' + (String(s[k]) === 'false' ? ' selected' : '') + '>false</option></select></div>';
-          }
-          return '<div class="form-group"><label class="form-label">' + esc(k) + '</label>' +
-            '<input data-setting-key="' + esc(k) + '" class="form-control" value="' + esc(s[k]) + '" /></div>';
+        var s = state.settings, groups = {};
+        Object.keys(s).forEach(function (k) {
+          var meta = SETTING_META[k] || { label: k, group: 'Other' };
+          if (!groups[meta.group]) groups[meta.group] = [];
+          groups[meta.group].push({ key: k, val: s[k], meta: meta });
+        });
+        var html = Object.keys(groups).map(function (gName) {
+          return '<div class="box-panel"><div style="font-size:12px;font-weight:800;text-transform:uppercase;color:var(--primary);margin-bottom:10px;">' + esc(gName) + '</div>' +
+            groups[gName].map(function (item) {
+              if (item.meta.bool) {
+                return '<div class="form-group"><label class="form-label">' + esc(item.meta.label) + '</label>' +
+                  '<select data-setting-key="' + esc(item.key) + '" class="form-control"><option value="true"' + (String(item.val) === 'true' ? ' selected' : '') + '>Enabled (true)</option><option value="false"' + (String(item.val) === 'false' ? ' selected' : '') + '>Disabled (false)</option></select></div>';
+              }
+              return '<div class="form-group"><label class="form-label">' + esc(item.meta.label) + '</label>' +
+                '<input data-setting-key="' + esc(item.key) + '" class="form-control" value="' + esc(item.val) + '" /></div>';
+            }).join('') + '</div>';
         }).join('');
-        html += '<button type="submit" class="btn btn-primary">Save All Settings</button>';
+        html += '<button type="submit" id="saveSettingsBtn" class="btn btn-primary">Save All Settings</button>';
         document.getElementById('settingsForm').innerHTML = html;
         checkHealth();
       } catch (err) { toast(err.message, 'error'); }
@@ -1444,50 +1809,59 @@
 
     async function saveSettings(e) {
       e.preventDefault();
+      var btn = document.getElementById('saveSettingsBtn'); setBtnBusy(btn, true, 'Saving...');
       try {
         var payload = {};
-        document.querySelectorAll('[data-setting-key]').forEach(function (el) {
-          payload[el.getAttribute('data-setting-key')] = el.value;
-        });
+        document.querySelectorAll('[data-setting-key]').forEach(function (el) { payload[el.getAttribute('data-setting-key')] = el.value; });
         await apiCall('updateSettings', { settings: payload });
         toast('Settings updated successfully.', 'success');
         loadSettings();
       } catch (err) { toast(err.message, 'error'); }
+      finally { setBtnBusy(btn, false, 'Save All Settings'); }
     }
 
     async function requestRgsMerchantOtp() {
-      try {
-        var id = document.getElementById('rgsMerchantIdentifier').value.trim();
-        var res = await apiCall('rgsBankRequestOtp', { identifier: id });
-        toast(res.message, 'success');
-      } catch (err) { toast(err.message, 'error'); }
+      var btn = document.getElementById('rgsSendOtpBtn'); setBtnBusy(btn, true, 'Sending...');
+      try { var res = await apiCall('rgsBankRequestOtp', { identifier: document.getElementById('rgsMerchantIdentifier').value.trim() }); toast(res.message, 'success'); }
+      catch (err) { toast(err.message, 'error'); }
+      finally { setBtnBusy(btn, false, 'Send RGS Bank OTP'); }
     }
 
     async function verifyRgsMerchantOtp() {
+      var btn = document.getElementById('rgsVerifyOtpBtn'); setBtnBusy(btn, true, 'Verifying...');
       try {
         var res = await apiCall('rgsBankVerifyOtp', {
           identifier: document.getElementById('rgsMerchantIdentifier').value.trim(),
           otp: document.getElementById('rgsMerchantOtp').value.trim(),
           saveAsMerchantToken: true
         });
-        toast(res.message + (res.data.savedAsMerchant ? ' (Merchant token saved!)' : ''), 'success');
+        toast(res.message + (res.data.savedAsMerchant ? ' (Merchant session saved!)' : ''), 'success');
         document.getElementById('rgsMerchantOtp').value = '';
         checkHealth();
       } catch (err) { toast(err.message, 'error'); }
+      finally { setBtnBusy(btn, false, 'Verify & Save Merchant Token'); }
     }
 
     async function changeAdminPassword(e) {
       e.preventDefault();
+      var np = document.getElementById('cpNew').value, cp = document.getElementById('cpConfirm').value;
+      if (np !== cp) return toast('New passwords do not match.', 'error');
+      var btn = document.getElementById('cpSubmitBtn'); setBtnBusy(btn, true, 'Updating...');
       try {
-        await apiCall('changePassword', {
-          currentPassword: document.getElementById('cpCurrent').value,
-          newPassword: document.getElementById('cpNew').value,
-          revokeOtherSessions: document.getElementById('cpRevoke').checked
-        });
+        await apiCall('changePassword', { currentPassword: document.getElementById('cpCurrent').value, newPassword: np, revokeOtherSessions: document.getElementById('cpRevoke').checked });
         toast('Password updated successfully.', 'success');
-        document.getElementById('cpCurrent').value = '';
-        document.getElementById('cpNew').value = '';
+        document.getElementById('cpCurrent').value = ''; document.getElementById('cpNew').value = ''; document.getElementById('cpConfirm').value = '';
       } catch (err) { toast(err.message, 'error'); }
+      finally { setBtnBusy(btn, false, 'Update Password'); }
+    }
+
+    function downloadCsv(filename, rows) {
+      var csv = rows.map(function (r) {
+        return r.map(function (v) { return '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"'; }).join(',');
+      }).join('\r\n');
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' }), url = URL.createObjectURL(blob);
+      var a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
     }
 
     initApp();
