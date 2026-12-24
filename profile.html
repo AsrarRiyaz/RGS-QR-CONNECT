@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Business Profile — RGS QR CONNECT</title>
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="apple-touch-icon" href="favicon.png" />
@@ -22,109 +22,245 @@
       --whatsapp: #16a34a;
       --whatsapp-soft: #dcfce7;
       --danger: #dc2626;
-      --danger-soft: #fee2e2;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
       --text: #0f172a;
       --text-secondary: #334155;
       --text-muted: #64748b;
       --border: #e2e8f0;
       --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05);
-      --shadow-lg: 0 18px 45px rgba(15, 23, 42, 0.12);
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.12);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    html, body { width: 100%; min-height: 100%; overflow-x: hidden; background: #ffffff; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background: #ffffff;
+      touch-action: pan-x pan-y;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior-y: contain;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.5;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
     }
+
     .hidden { display: none !important; }
 
-    .app-shell { min-height: 100dvh; width: 100%; display: flex; flex-direction: column; background: var(--bg); }
-
-    /* Shimmer Skeleton */
-    .skel {
-      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.1s infinite linear;
-      border-radius: 12px;
+    .app-shell {
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
     }
-    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    /* Ultra-subtle top progress hairline (no bulky loading screen) */
+    .top-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      z-index: 200;
+      overflow: hidden;
+      background: transparent;
+      pointer-events: none;
+    }
+    .top-progress::after {
+      content: "";
+      display: block;
+      width: 40%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, #0284c7, #38bdf8, transparent);
+      animation: topSlide 0.9s infinite ease-in-out;
+    }
+    @keyframes topSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(350%); }
+    }
 
     /* Hero Banner */
     .hero-banner {
-      position: relative; width: 100%; height: 156px;
+      position: relative;
+      width: 100%;
+      height: 156px;
       background: linear-gradient(135deg, #0b1120 0%, #0f172a 38%, #0369a1 78%, #0ea5e9 100%);
-      overflow: hidden; flex-shrink: 0;
+      overflow: hidden;
+      flex-shrink: 0;
     }
     .hero-banner::before {
-      content: ""; position: absolute; inset: 0;
+      content: "";
+      position: absolute;
+      inset: 0;
       background:
         radial-gradient(circle at 18% 25%, rgba(56, 189, 248, 0.28), transparent 45%),
         radial-gradient(circle at 85% 75%, rgba(14, 165, 233, 0.25), transparent 50%);
       pointer-events: none;
     }
     .hero-topbar {
-      position: relative; z-index: 2; max-width: 1120px; margin: 0 auto;
+      position: relative;
+      z-index: 2;
+      max-width: 1160px;
+      margin: 0 auto;
       padding: calc(14px + env(safe-area-inset-top)) 16px 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
     .hero-brand {
-      display: inline-flex; align-items: center; gap: 8px;
-      color: rgba(255, 255, 255, 0.96); font-size: 12px; font-weight: 700;
-      letter-spacing: 0.6px; text-transform: uppercase;
-      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22);
-      padding: 6px 11px; border-radius: 999px; cursor: pointer; transition: background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255, 255, 255, 0.96);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s;
     }
     .hero-brand:hover { background: rgba(255, 255, 255, 0.22); }
-    .brand-icon { width: 20px; height: 20px; border-radius: 5px; object-fit: contain; background: #ffffff; padding: 2px; }
+    .brand-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 2px;
+    }
 
     .pill-btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
-      cursor: pointer; transition: background 0.15s, transform 0.12s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.12s;
     }
     .pill-btn:hover { background: rgba(255, 255, 255, 0.26); }
     .pill-btn:active { transform: scale(0.96); }
 
     /* Profile Content Shell */
-    .profile-shell { flex: 1; display: flex; flex-direction: column; width: 100%; animation: fadeUp 0.25s ease-out; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .profile-shell {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      animation: fadeUp 0.2s ease-out;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     .profile-layout {
-      flex: 1; width: 100%; display: flex; flex-direction: column;
-      background: var(--surface); margin-top: -28px; border-radius: 26px 26px 0 0;
-      position: relative; z-index: 3; box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.08);
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      margin-top: -28px;
+      border-radius: 26px 26px 0 0;
+      position: relative;
+      z-index: 3;
+      box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.08);
     }
 
     .identity-card { padding: 0 18px 20px; }
-    .avatar-wrap { display: flex; justify-content: center; margin-top: -54px; position: relative; z-index: 4; }
+    .avatar-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: -54px;
+      position: relative;
+      z-index: 4;
+    }
     .biz-logo {
-      width: 112px; height: 112px; border-radius: 26px; border: 4px solid var(--surface);
-      background: #ffffff; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 34px; font-weight: 800; color: var(--primary);
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
+      border: 4px solid var(--surface);
+      background: #ffffff;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--primary);
     }
     img.biz-logo { object-fit: contain; padding: 3px; background: #ffffff; }
     div.biz-logo { background-image: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%); }
 
     .header-info { text-align: center; padding: 14px 6px 18px; }
-    .biz-name { font-size: clamp(22px, 4vw, 26px); font-weight: 800; color: var(--text); line-height: 1.25; overflow-wrap: anywhere; }
+    .biz-name {
+      font-size: clamp(22px, 4vw, 26px);
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
     .category-badge {
-      display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
-      padding: 5px 13px; border-radius: 999px; background: var(--primary-soft); color: var(--primary-hover);
-      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
     .owner-line { margin-top: 8px; font-size: 13.5px; color: var(--text-muted); font-weight: 500; }
 
     /* Quick Actions */
     .quick-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
     .action-tile {
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-      min-height: 68px; padding: 11px 6px; border-radius: 16px; background: var(--surface-alt);
-      border: 1px solid var(--border); text-decoration: none; color: var(--text);
-      font-size: 12px; font-weight: 700; transition: transform 0.14s, background 0.15s, box-shadow 0.15s; cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 68px;
+      padding: 11px 6px;
+      border-radius: 16px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform 0.14s, background 0.15s, box-shadow 0.15s;
+      cursor: pointer;
     }
     .action-tile:hover { transform: translateY(-2px); background: #f1f5f9; box-shadow: var(--shadow-sm); }
     .action-tile:active { transform: scale(0.96); }
@@ -133,12 +269,27 @@
 
     .primary-cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .btn-cta {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      min-height: 48px; padding: 12px 14px; border-radius: 14px; font-size: 14px; font-weight: 700;
-      border: 1px solid var(--border); cursor: pointer; text-decoration: none; transition: transform 0.12s, background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s, background 0.15s;
     }
     .btn-cta:active { transform: scale(0.97); }
-    .btn-cta.dark { background: var(--dark); color: #ffffff; border-color: var(--dark); box-shadow: 0 8px 18px rgba(15, 23, 42, 0.16); }
+    .btn-cta.dark {
+      background: var(--dark);
+      color: #ffffff;
+      border-color: var(--dark);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.16);
+    }
     .btn-cta.dark:hover { background: var(--dark-soft); }
     .btn-cta.light { background: var(--surface); color: var(--text); }
     .btn-cta.light:hover { background: var(--surface-alt); }
@@ -147,17 +298,44 @@
     .details-stack { display: flex; flex-direction: column; flex: 1; }
     .detail-card { padding: 20px 18px; border-top: 1px solid var(--border); }
     .section-title {
-      font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px;
-      color: var(--text-muted); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .description-text { font-size: 14.5px; color: var(--text-secondary); line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
+    .description-text {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
 
-    .info-row { display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-bottom: 1px dashed var(--border); }
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px dashed var(--border);
+    }
     .info-row:first-child { padding-top: 2px; }
     .info-row:last-child { border-bottom: none; padding-bottom: 2px; }
     .info-icon {
-      width: 38px; height: 38px; border-radius: 12px; background: var(--surface-alt); border: 1px solid var(--border);
-      color: var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
     .info-body { min-width: 0; flex: 1; }
     .info-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; margin-bottom: 2px; }
@@ -168,40 +346,167 @@
 
     .social-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px; }
     .social-chip {
-      display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 14px;
-      border-radius: 12px; background: var(--surface-alt); border: 1px solid var(--border);
-      color: var(--text); font-size: 13.5px; font-weight: 600; text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
       transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.12s;
     }
-    .social-chip:hover { background: var(--primary-soft); color: var(--primary-hover); border-color: #bae6fd; transform: translateY(-1px); }
-
-    /* Custom Theme Host */
-    .custom-theme-shell { flex: 1; display: flex; flex-direction: column; width: 100%; min-height: calc(100dvh - 58px); background: #ffffff; position: relative; }
-    .custom-theme-frame { width: 100%; flex: 1; min-height: calc(100dvh - 58px); border: none; background: #ffffff; }
-    .theme-float-bar { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: 12px; z-index: 50; display: flex; gap: 8px; }
-    .float-pill {
-      display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 999px;
-      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px);
-      color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-sm);
+    .social-chip:hover {
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border-color: #bae6fd;
+      transform: translateY(-1px);
     }
-    .float-pill.dark { background: var(--dark); color: #ffffff; border-color: var(--dark); }
 
-    /* State Views */
-    .state-wrapper { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px 16px; width: 100%; background: #ffffff; }
-    .state-card { width: 100%; max-width: 440px; background: var(--surface); border-radius: 24px; padding: 40px 26px; text-align: center; box-shadow: var(--shadow-lg); border: 1px solid var(--border); }
-    .state-icon { width: 70px; height: 70px; margin: 0 auto 18px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 30px; }
-    .state-icon.warn { background: var(--danger-soft); color: var(--danger); }
-    .unavail-logo { width: 82px; height: 82px; border-radius: 20px; object-fit: contain; background: #ffffff; padding: 3px; border: 1px solid var(--border); margin: 0 auto; display: block; }
+    /* Full-screen Custom HTML / Website Host */
+    .custom-theme-shell {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-height: 0;
+      background: #ffffff;
+      position: relative;
+    }
+    .custom-theme-frame {
+      width: 100%;
+      flex: 1;
+      height: 100%;
+      min-height: calc(100dvh - 58px);
+      border: none;
+      display: block;
+      background: #ffffff;
+    }
+    .app-shell.no-footer .custom-theme-frame {
+      min-height: 100dvh;
+    }
+
+    /* Professional Blocked / Unavailable & Error States */
+    .state-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+      width: 100%;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(2, 132, 199, 0.06), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(220, 38, 38, 0.05), transparent 45%),
+        #f8fafc;
+    }
+    .state-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border-radius: 24px;
+      overflow: hidden;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+    .state-banner {
+      height: 6px;
+      width: 100%;
+      background: linear-gradient(90deg, #dc2626, #f97316);
+    }
+    .state-banner.neutral {
+      background: linear-gradient(90deg, #0f172a, #0284c7);
+    }
+    .state-body {
+      padding: 34px 26px 28px;
+    }
+    .state-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 18px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+    .state-icon.neutral {
+      background: var(--surface-alt);
+      color: var(--dark);
+      border-color: var(--border);
+    }
+    .unavail-logo {
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 4px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      margin: 0 auto 14px;
+      display: block;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 16px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: #b91c1c;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--danger);
+    }
+    .state-divider {
+      margin: 22px 0 16px;
+      border-top: 1px dashed var(--border);
+    }
+    .state-subnote {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
 
     /* Clickable Branding Footer */
     .footer-brand {
-      margin-top: auto; text-align: center; padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
-      background: #ffffff; border-top: 1px solid var(--border); display: flex; justify-content: center;
+      margin-top: auto;
+      text-align: center;
+      padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
     }
     .brand-cta-pill {
-      display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-secondary);
-      font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
     }
     .brand-cta-pill:hover { background: var(--primary-soft); border-color: #bae6fd; color: var(--primary-hover); }
     .brand-cta-pill img { width: 17px; height: 17px; border-radius: 4px; object-fit: contain; }
@@ -209,78 +514,262 @@
 
     /* Customer Engagement Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); z-index: 100;
-      display: flex; align-items: center; justify-content: center; padding: 14px; overflow: hidden;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow: hidden;
     }
     .modal-card {
-      width: 100%; max-width: 490px; max-height: 92dvh; background: #ffffff;
-      border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 500px;
+      max-height: 92dvh;
+      background: #ffffff;
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      animation: modalIn 0.18s ease-out;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.97) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
     .modal-header {
-      padding: 16px 20px; background: linear-gradient(135deg, #0f172a, #0369a1); color: #ffffff;
-      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+      padding: 16px 20px;
+      background: linear-gradient(135deg, #0f172a, #0369a1);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      gap: 12px;
     }
     .modal-title { font-size: 16px; font-weight: 800; }
     .modal-close {
-      background: rgba(255, 255, 255, 0.16); border: none; color: #fff; width: 32px; height: 32px;
-      border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 700;
+      background: rgba(255, 255, 255, 0.16);
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      flex-shrink: 0;
     }
     .modal-body { padding: 18px 20px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
     .fg { margin-bottom: 12px; }
     .fl { display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 4px; }
     .fc {
-      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
-      font-size: 14px; color: var(--text); outline: none; background: #fff;
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      background: #fff;
     }
     .fc:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14); }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .otp-panel {
-      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
     }
     .mbtn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 10px 14px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
     }
+    .mbtn:active { transform: scale(0.98); }
     .mbtn:disabled { opacity: 0.6; cursor: not-allowed; }
     .mbtn-primary { background: var(--primary); color: #fff; }
     .mbtn-success { background: var(--whatsapp); color: #fff; }
+    .mbtn-ghost { background: var(--surface-alt); color: var(--text-secondary); border: 1px solid var(--border); }
     .inq-badge {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      background: #fef3c7; color: #b45309;
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #b45309;
     }
     .inq-badge.ok { background: #dcfce7; color: #15803d; }
 
+    /* Animated Green Tick Success Screen */
+    .inq-success {
+      padding: 34px 24px 28px;
+      text-align: center;
+      overflow-y: auto;
+    }
+    .success-tick-wrap {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: #dcfce7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(22, 163, 74, 0.22);
+      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .success-tick-svg {
+      width: 46px;
+      height: 46px;
+    }
+    .success-tick-circle {
+      stroke: #16a34a;
+      stroke-width: 3;
+      stroke-dasharray: 160;
+      stroke-dashoffset: 160;
+      animation: drawStroke 0.45s 0.1s ease-out forwards;
+    }
+    .success-tick-check {
+      stroke: #16a34a;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: drawStroke 0.32s 0.35s ease-out forwards;
+    }
+    @keyframes drawStroke {
+      to { stroke-dashoffset: 0; }
+    }
+    .success-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .success-req-pill {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #15803d;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .success-desc {
+      margin-top: 12px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .success-actions {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     /* Toast */
     .toast {
-      position: fixed; bottom: calc(22px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
-      background: var(--dark); color: #ffffff; padding: 11px 20px; border-radius: 999px;
-      font-size: 13.5px; font-weight: 600; z-index: 999; box-shadow: var(--shadow-lg); white-space: nowrap;
+      position: fixed;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--dark);
+      color: #ffffff;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      z-index: 999;
+      box-shadow: var(--shadow-lg);
+      white-space: nowrap;
       animation: toastIn 0.2s ease-out;
     }
-    @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
 
+    /* Tablet Responsive Layout */
+    @media (min-width: 600px) and (max-width: 859px) {
+      .profile-layout {
+        max-width: 680px;
+        margin: -38px auto 24px;
+        border-radius: 26px;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--border);
+        overflow: hidden;
+      }
+      .identity-card { padding: 0 28px 24px; }
+      .detail-card { padding: 22px 28px; }
+    }
+
+    /* Desktop Full-Screen Layout */
     @media (min-width: 860px) {
       .hero-banner { height: 220px; }
       .hero-topbar { padding: 20px 32px; }
       .profile-layout {
-        max-width: 1120px; margin: -94px auto 0; padding: 0 32px 44px;
-        background: transparent; box-shadow: none; border-radius: 0;
-        display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 24px; align-items: start;
+        max-width: 1160px;
+        margin: -94px auto 0;
+        padding: 0 32px 44px;
+        background: transparent;
+        box-shadow: none;
+        border-radius: 0;
+        display: grid;
+        grid-template-columns: 380px minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
       }
       .identity-card {
-        position: sticky; top: 24px; background: var(--surface); border-radius: 24px;
-        padding: 0 24px 26px; border: 1px solid rgba(226, 232, 240, 0.9); box-shadow: var(--shadow-lg);
+        position: sticky;
+        top: 24px;
+        background: var(--surface);
+        border-radius: 24px;
+        padding: 0 24px 26px;
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        box-shadow: var(--shadow-lg);
       }
       .avatar-wrap { margin-top: -56px; }
       .biz-logo { width: 120px; height: 120px; }
       .details-stack { gap: 20px; }
-      .detail-card { background: var(--surface); border-radius: 24px; padding: 24px 26px; border: 1px solid rgba(226, 232, 240, 0.9); box-shadow: var(--shadow-sm); }
-      .footer-brand { background: #ffffff; border-top: 1px solid var(--border); padding: 16px 24px 22px; }
+      .detail-card {
+        background: var(--surface);
+        border-radius: 24px;
+        padding: 24px 26px;
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        box-shadow: var(--shadow-sm);
+      }
+      .footer-brand { background: #ffffff; border-top: 1px solid var(--border); padding: 14px 24px 18px; }
     }
 
+    /* Mobile Input Sizing (16px prevents iOS Safari auto-zoom on focus) */
+    @media (max-width: 768px) {
+      .fc { font-size: 16px; }
+    }
     @media (max-width: 480px) {
       .grid2 { grid-template-columns: 1fr; }
-      .fc { font-size: 16px; }
     }
     @media (max-width: 360px) {
       .quick-actions { gap: 7px; }
@@ -290,73 +779,65 @@
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- INSTANT SKELETON LOADING STATE -->
-    <section id="loadingState" class="profile-shell">
-      <div class="hero-banner"></div>
-      <div class="profile-layout">
-        <div class="identity-card">
-          <div class="avatar-wrap"><div class="biz-logo skel"></div></div>
-          <div style="padding:18px 20px; display:flex; flex-direction:column; align-items:center; gap:10px;">
-            <div class="skel" style="width:72%; height:24px;"></div>
-            <div class="skel" style="width:42%; height:20px; border-radius:999px;"></div>
-            <div class="skel" style="width:55%; height:14px;"></div>
-          </div>
-          <div class="quick-actions">
-            <div class="skel" style="height:68px;"></div>
-            <div class="skel" style="height:68px;"></div>
-            <div class="skel" style="height:68px;"></div>
-            <div class="skel" style="height:68px;"></div>
-          </div>
-          <div class="primary-cta-row">
-            <div class="skel" style="height:48px;"></div>
-            <div class="skel" style="height:48px;"></div>
-          </div>
-        </div>
-        <div class="details-stack">
-          <div class="detail-card"><div class="skel" style="height:18px; width:35%; margin-bottom:12px;"></div><div class="skel" style="height:56px;"></div></div>
-          <div class="detail-card"><div class="skel" style="height:18px; width:45%; margin-bottom:12px;"></div><div class="skel" style="height:90px;"></div></div>
-        </div>
-      </div>
-    </section>
+  <div id="topProgressBar" class="top-progress"></div>
 
-    <!-- UNAVAILABLE / DEACTIVATED STATE -->
+  <div id="appShell" class="app-shell">
+    <!-- PROFESSIONAL BLOCKED / UNAVAILABLE / DEACTIVATED STATE -->
     <section id="unavailableState" class="state-wrapper hidden">
       <div class="state-card">
-        <div id="unavailLogoWrap" style="margin-bottom:14px;"></div>
-        <div class="state-icon warn">⏸️</div>
-        <h1 id="unavailBizName" style="font-size:21px; font-weight:800;">Profile Unavailable</h1>
-        <p id="unavailMessage" style="font-size:14px; color:var(--text-muted); margin-top:10px; line-height:1.6;">
-          This business QR profile is currently deactivated and unavailable.
-        </p>
-        <div style="margin-top:18px; font-size:12px; color:var(--text-muted);">
-          Status: <strong style="color:var(--danger); text-transform:uppercase;">Unavailable</strong>
+        <div class="state-banner"></div>
+        <div class="state-body">
+          <div id="unavailLogoWrap"></div>
+          <div id="unavailFallbackIcon" class="state-icon">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <line x1="9" y1="9" x2="15" y2="15"></line>
+              <line x1="15" y1="9" x2="9" y2="15"></line>
+            </svg>
+          </div>
+          <h1 id="unavailBizName" style="font-size:21px; font-weight:800; color:var(--text);">Profile Unavailable</h1>
+          <p id="unavailMessage" style="font-size:14px; color:var(--text-muted); margin-top:10px; line-height:1.6;">
+            This business QR profile is currently blocked or deactivated by the administrator.
+          </p>
+          <div class="status-pill">
+            <span class="status-dot"></span>
+            <span>Access Restricted · Inactive</span>
+          </div>
+          <div class="state-divider"></div>
+          <p class="state-subnote">
+            If you are the owner of this business, please contact your <strong>RGS QR CONNECT</strong> administrator to reactivate this profile.
+          </p>
         </div>
       </div>
     </section>
 
-    <!-- NOT FOUND / ERROR STATE -->
+    <!-- PROFESSIONAL NOT FOUND / ERROR STATE -->
     <section id="errorState" class="state-wrapper hidden">
       <div class="state-card">
-        <div class="state-icon warn">🔍</div>
-        <h1 id="errorTitle" style="font-size:20px; font-weight:800;">Business Not Found</h1>
-        <p id="errorDesc" style="font-size:14px; color:var(--text-muted); margin-top:8px;">
-          The QR code or business link you opened is invalid or no longer exists.
-        </p>
+        <div class="state-banner neutral"></div>
+        <div class="state-body">
+          <div class="state-icon neutral">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            </svg>
+          </div>
+          <h1 id="errorTitle" style="font-size:20px; font-weight:800; color:var(--text);">Business Not Found</h1>
+          <p id="errorDesc" style="font-size:14px; color:var(--text-muted); margin-top:8px; line-height:1.6;">
+            The QR code or business link you opened is invalid or no longer exists.
+          </p>
+        </div>
       </div>
     </section>
 
-    <!-- CUSTOM PURCHASED/ACTIVATED THEME VIEW -->
+    <!-- CUSTOM HTML / WEBSITE FULL-SCREEN HOST (NO PERMANENT FLOATING BUTTONS) -->
     <section id="customThemeShell" class="custom-theme-shell hidden">
-      <div class="theme-float-bar">
-        <button id="themeSaveContactBtn" type="button" class="float-pill dark">Save Contact</button>
-        <button id="themeShareBtn" type="button" class="float-pill">Share</button>
-      </div>
       <iframe
         id="customThemeFrame"
         class="custom-theme-frame"
-        title="Business Profile Theme"
-        sandbox="allow-scripts allow-forms allow-downloads allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
+        title="Business Profile Website"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-presentation"
       ></iframe>
     </section>
 
@@ -431,7 +912,7 @@
     </footer>
   </div>
 
-  <!-- CUSTOMER ENGAGEMENT FORM MODAL (WITH EMAIL OTP VERIFICATION) -->
+  <!-- CUSTOMER ENGAGEMENT FORM MODAL (WITH EMAIL OTP VERIFICATION & GREEN TICK SUCCESS) -->
   <div id="inquiryModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeCustomerInquiryModal()">
     <div class="modal-card">
       <div class="modal-header">
@@ -441,6 +922,7 @@
         </div>
         <button type="button" class="modal-close" onclick="closeCustomerInquiryModal()">✕</button>
       </div>
+
       <form id="inquiryForm" class="modal-body" onsubmit="submitCustomerInquiryForm(event)">
         <input type="hidden" id="inqVerifToken" />
         <div class="grid2">
@@ -479,6 +961,25 @@
         <div id="inqSubmitResult" class="hidden" style="margin-bottom:12px; padding:12px; border-radius:10px; font-size:13px; font-weight:600;"></div>
         <button type="submit" id="inqSubmitBtn" class="mbtn mbtn-primary" style="width:100%; padding:12px; font-size:14px;">Submit Business Profile Request</button>
       </form>
+
+      <!-- GREEN TICK SUCCESS VIEW -->
+      <div id="inqSuccessView" class="inq-success hidden">
+        <div class="success-tick-wrap">
+          <svg class="success-tick-svg" viewBox="0 0 52 52" aria-hidden="true">
+            <circle class="success-tick-circle" cx="26" cy="26" r="24" fill="none" />
+            <path class="success-tick-check" fill="none" d="M14.5 27.5l7.2 7.2 16-16" />
+          </svg>
+        </div>
+        <h2 class="success-title">Business Details Submitted!</h2>
+        <div id="inqSuccessReqId" class="success-req-pill"></div>
+        <p class="success-desc">
+          Thank you! A confirmation email has been sent to your inbox. Our admin team will review and activate your QR profile shortly.
+        </p>
+        <div class="success-actions">
+          <button type="button" class="mbtn mbtn-primary" style="width:100%; padding:12px; font-size:14px;" onclick="closeCustomerInquiryModal()">Done</button>
+          <button type="button" class="mbtn mbtn-ghost" style="width:100%; padding:10px;" onclick="resetInquiryModalToForm()">Submit Another Business</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -489,7 +990,19 @@
     const PUB_CACHE_PREFIX = "rgs_qr_pub_profile_v2_";
     let currentBusiness = null;
     let currentFingerprint = "";
-    let themeActionHandlersBound = false;
+
+    /* Disable pinch/double-tap/Ctrl+wheel zoom across all devices */
+    (function lockZoom() {
+      ["gesturestart", "gesturechange", "gestureend"].forEach((evt) => {
+        document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+      });
+      document.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener("wheel", (e) => {
+        if (e.ctrlKey) e.preventDefault();
+      }, { passive: false });
+    })();
 
     const ICONS = {
       phone: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
@@ -498,15 +1011,6 @@
       email: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`,
       clock: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`
     };
-
-    document.addEventListener("DOMContentLoaded", () => {
-      const slug = extractSlugFromUrl();
-      if (!slug) {
-        showErrorState("Invalid QR Link", "No business identifier (slug) was found in this URL.");
-        return;
-      }
-      loadBusinessProfile(slug);
-    });
 
     window.addEventListener("message", async (event) => {
       if (!currentBusiness || !event.data || typeof event.data !== "object") return;
@@ -530,6 +1034,11 @@
       return "";
     }
 
+    function hideTopProgress() {
+      const bar = document.getElementById("topProgressBar");
+      if (bar) bar.classList.add("hidden");
+    }
+
     function readCachedBusiness(slug) {
       try {
         const raw = localStorage.getItem(PUB_CACHE_PREFIX + slug.toLowerCase());
@@ -549,16 +1058,19 @@
         biz.available, biz.status, biz.businessName, biz.logoUrl, biz.ownerName, biz.category,
         biz.mobile, biz.whatsapp, biz.email, biz.address, biz.mapsLink, biz.openingHours,
         biz.description, biz.socialLinks, biz.activeThemeId,
-        biz.activeTheme ? (biz.activeTheme.fullHtml || biz.activeTheme.htmlCode || "") : ""
+        biz.activeTheme ? (biz.activeTheme.fullHtml || biz.activeTheme.htmlCode || biz.activeTheme.websiteUrl || biz.activeTheme.url || "") : ""
       ]);
     }
 
     function applyBusinessToView(biz) {
       currentBusiness = biz;
       currentFingerprint = profileFingerprint(biz);
+      hideTopProgress();
 
+      const appShell = document.getElementById("appShell");
       if (biz && biz.branding && biz.branding.inquiryEnabled === false) {
         document.getElementById("footerBrandWrap").classList.add("hidden");
+        appShell.classList.add("no-footer");
         document.querySelectorAll(".hero-brand").forEach((el) => { el.onclick = null; el.style.cursor = "default"; });
       }
       if (biz && biz.branding && biz.branding.requireEmailOtp === false) {
@@ -573,9 +1085,11 @@
       document.getElementById("unavailableState").classList.add("hidden");
       document.getElementById("errorState").classList.add("hidden");
 
-      if (biz.activeTheme && (biz.activeTheme.fullHtml || biz.activeTheme.htmlCode)) {
+      const theme = biz.activeTheme;
+      const hasCustomTheme = theme && (theme.fullHtml || theme.htmlCode || safeUrl(theme.websiteUrl || theme.url));
+      if (hasCustomTheme) {
         document.getElementById("profileCard").classList.add("hidden");
-        renderCustomTheme(biz, biz.activeTheme);
+        renderCustomTheme(biz, theme);
       } else {
         document.getElementById("customThemeShell").classList.add("hidden");
         renderActiveProfile(biz);
@@ -592,7 +1106,7 @@
         applyBusinessToView(cached);
       }
 
-      // 2. Always fetch fresh data + record scan in background
+      // 2. Fetch fresh data + record scan immediately
       try {
         const res = await fetch(API_URL, {
           method: "POST",
@@ -611,6 +1125,7 @@
         });
 
         const json = await res.json();
+        hideTopProgress();
         if (!json.success) {
           if (!cached) showErrorState("Business Not Found", json.message || "Unable to find this business profile.");
           return;
@@ -624,6 +1139,7 @@
           currentBusiness = fresh;
         }
       } catch (err) {
+        hideTopProgress();
         if (!cached) {
           showErrorState("Connection Error", "Could not load business profile right now. Please try again.");
         }
@@ -631,9 +1147,17 @@
     }
 
     function renderCustomTheme(b, theme) {
-      document.getElementById("loadingState").classList.add("hidden");
+      hideTopProgress();
       document.getElementById("customThemeShell").classList.remove("hidden");
       document.title = `${b.businessName || "Business Profile"} — RGS QR CONNECT`;
+
+      const frame = document.getElementById("customThemeFrame");
+      const rawExternalUrl = safeUrl(theme.websiteUrl || theme.url);
+      if (!theme.fullHtml && !theme.htmlCode && rawExternalUrl) {
+        frame.removeAttribute("srcdoc");
+        frame.src = rawExternalUrl;
+        return;
+      }
 
       const logoUrls = resolveLogoUrls(b.logoUrl);
       const resolvedLogo = logoUrls.length ? logoUrls[0] : "";
@@ -692,36 +1216,42 @@
         profileUrl: window.location.href
       }).replace(/</g, "\\u003c");
 
+      const noZoomMeta = `<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />`;
       const rgsHelperScript = `<script>
 window.RGS_BUSINESS=${safeBizPayload};
 window.rgsSaveContact=function(){parent.postMessage({type:'RGS_SAVE_CONTACT'},'*');};
 window.rgsCopyLink=function(){parent.postMessage({type:'RGS_COPY_LINK'},'*');};
 window.rgsShareProfile=function(){parent.postMessage({type:'RGS_SHARE'},'*');};
 window.rgsOpenInquiry=function(){parent.postMessage({type:'RGS_OPEN_HOST_INQUIRY'},'*');};
+['gesturestart','gesturechange','gestureend'].forEach(function(ev){document.addEventListener(ev,function(e){e.preventDefault();},{passive:false});});
+document.addEventListener('touchstart',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
+document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault();},{passive:false});
 <\/script>`;
 
+      const baseCss = `<style>html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;max-width:100%;overflow-x:hidden;}</style>`;
       const extraCss = theme.cssCode ? `<style>${theme.cssCode}</style>` : "";
       const extraJs = theme.jsCode ? `<script>${String(theme.jsCode).replace(/<\/script>/gi, "<\\/script>")}<\/script>` : "";
 
       let doc = compiledHtml;
       if (/<html[\s>]/i.test(doc) || /<!doctype/i.test(doc)) {
-        if (/<head[\s>]/i.test(doc)) doc = doc.replace(/<head([^>]*)>/i, `<head$1>${rgsHelperScript}${extraCss}`);
-        else doc = rgsHelperScript + extraCss + doc;
+        // Enforce non-zoomable viewport inside full HTML documents / websites
+        doc = doc.replace(/<meta\s+name=["']viewport["'][^>]*>/i, "");
+        if (/<head[\s>]/i.test(doc)) {
+          doc = doc.replace(/<head([^>]*)>/i, `<head$1>${noZoomMeta}${baseCss}${rgsHelperScript}${extraCss}`);
+        } else {
+          doc = noZoomMeta + baseCss + rgsHelperScript + extraCss + doc;
+        }
         if (extraJs) doc = /<\/body>/i.test(doc) ? doc.replace(/<\/body>/i, `${extraJs}</body>`) : (doc + extraJs);
       } else {
-        doc = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>${rgsHelperScript}${extraCss}</head><body>${compiledHtml}${extraJs}</body></html>`;
+        doc = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>${noZoomMeta}${baseCss}${rgsHelperScript}${extraCss}</head><body>${compiledHtml}${extraJs}</body></html>`;
       }
 
-      document.getElementById("customThemeFrame").srcdoc = doc;
-      if (!themeActionHandlersBound) {
-        themeActionHandlersBound = true;
-        document.getElementById("themeSaveContactBtn").addEventListener("click", () => currentBusiness && downloadVCard(currentBusiness));
-        document.getElementById("themeShareBtn").addEventListener("click", () => currentBusiness && shareCurrentProfile(currentBusiness));
-      }
+      frame.removeAttribute("src");
+      frame.srcdoc = doc;
     }
 
     function renderActiveProfile(b) {
-      document.getElementById("loadingState").classList.add("hidden");
+      hideTopProgress();
       document.getElementById("profileCard").classList.remove("hidden");
       document.title = `${b.businessName || "Business Profile"} — RGS QR CONNECT`;
 
@@ -823,9 +1353,10 @@ window.rgsOpenInquiry=function(){parent.postMessage({type:'RGS_OPEN_HOST_INQUIRY
       document.getElementById("topShareBtn").onclick = () => shareCurrentProfile(b);
     }
 
-    /* ======================== CUSTOMER ENGAGEMENT FORM (WITH EMAIL OTP) ======================== */
+    /* ======================== CUSTOMER ENGAGEMENT FORM ======================== */
     function openCustomerInquiryModal() {
       if (currentBusiness && currentBusiness.branding && currentBusiness.branding.inquiryEnabled === false) return;
+      resetInquiryModalToForm();
       document.getElementById("inquiryModal").classList.remove("hidden");
       document.body.style.overflow = "hidden";
     }
@@ -833,6 +1364,12 @@ window.rgsOpenInquiry=function(){parent.postMessage({type:'RGS_OPEN_HOST_INQUIRY
     function closeCustomerInquiryModal() {
       document.getElementById("inquiryModal").classList.add("hidden");
       document.body.style.overflow = "";
+    }
+
+    function resetInquiryModalToForm() {
+      document.getElementById("inqSuccessView").classList.add("hidden");
+      document.getElementById("inquiryForm").classList.remove("hidden");
+      document.getElementById("inqSubmitResult").classList.add("hidden");
     }
 
     async function callInquiryApi(action, data) {
@@ -917,6 +1454,7 @@ window.rgsOpenInquiry=function(){parent.postMessage({type:'RGS_OPEN_HOST_INQUIRY
       }
 
       btn.disabled = true; btn.textContent = "Submitting Request...";
+      resultEl.classList.add("hidden");
       try {
         const res = await callInquiryApi("submitCustomerInquiry", {
           businessName: document.getElementById("inqBizName").value.trim(),
@@ -933,15 +1471,20 @@ window.rgsOpenInquiry=function(){parent.postMessage({type:'RGS_OPEN_HOST_INQUIRY
           sourceBusinessId: currentBusiness ? (currentBusiness.businessId || "") : "",
           sourceSlug: currentBusiness ? (currentBusiness.slug || "") : ""
         });
-        resultEl.classList.remove("hidden");
-        resultEl.style.background = "#dcfce7";
-        resultEl.style.color = "#15803d";
-        resultEl.textContent = `✓ Request ${res.data.requestId} submitted! Check your email for confirmation.`;
+
+        // Reset form state and show professional green tick view
         document.getElementById("inquiryForm").reset();
         document.getElementById("inqVerifToken").value = "";
         document.getElementById("inqOtpBadge").className = "inq-badge";
         document.getElementById("inqOtpBadge").textContent = "Pending";
-        showToast("Request submitted successfully!");
+        document.getElementById("inqOtpHint").style.color = "var(--text-muted)";
+        document.getElementById("inqOtpHint").textContent = "Enter your email and click Send OTP.";
+
+        const reqIdEl = document.getElementById("inqSuccessReqId");
+        reqIdEl.textContent = res.data && res.data.requestId ? `Reference ID: ${res.data.requestId}` : "Request Confirmed";
+        document.getElementById("inquiryForm").classList.add("hidden");
+        document.getElementById("inqSuccessView").classList.remove("hidden");
+        showToast("Submitted successfully!");
       } catch (err) {
         resultEl.classList.remove("hidden");
         resultEl.style.background = "#fee2e2";
@@ -968,7 +1511,7 @@ window.rgsOpenInquiry=function(){parent.postMessage({type:'RGS_OPEN_HOST_INQUIRY
     }
 
     function showUnavailableState(biz) {
-      document.getElementById("loadingState").classList.add("hidden");
+      hideTopProgress();
       document.getElementById("profileCard").classList.add("hidden");
       document.getElementById("customThemeShell").classList.add("hidden");
       document.getElementById("unavailableState").classList.remove("hidden");
@@ -977,15 +1520,21 @@ window.rgsOpenInquiry=function(){parent.postMessage({type:'RGS_OPEN_HOST_INQUIRY
       document.title = `${name} (Unavailable) — RGS QR CONNECT`;
       document.getElementById("unavailBizName").textContent = name;
       document.getElementById("unavailMessage").textContent =
-        (biz && biz.message) || "This business QR profile is currently deactivated and unavailable.";
+        (biz && biz.message) || "This business QR profile is currently blocked or deactivated by the administrator.";
 
+      const logoWrap = document.getElementById("unavailLogoWrap");
+      const fallbackIcon = document.getElementById("unavailFallbackIcon");
       if (biz && biz.logoUrl) {
-        renderLogoInto(document.getElementById("unavailLogoWrap"), biz.logoUrl, name, "unavail-logo", false);
+        renderLogoInto(logoWrap, biz.logoUrl, name, "unavail-logo", false);
+        fallbackIcon.classList.add("hidden");
+      } else {
+        logoWrap.innerHTML = "";
+        fallbackIcon.classList.remove("hidden");
       }
     }
 
     function showErrorState(title, desc) {
-      document.getElementById("loadingState").classList.add("hidden");
+      hideTopProgress();
       document.getElementById("errorState").classList.remove("hidden");
       document.getElementById("errorTitle").textContent = title;
       document.getElementById("errorDesc").textContent = desc;
@@ -1143,6 +1692,16 @@ window.rgsOpenInquiry=function(){parent.postMessage({type:'RGS_OPEN_HOST_INQUIRY
       return String(str === null || str === undefined ? "" : str)
         .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
+
+    /* Boot immediately without waiting for DOMContentLoaded */
+    (function boot() {
+      const slug = extractSlugFromUrl();
+      if (!slug) {
+        showErrorState("Invalid QR Link", "No business identifier (slug) was found in this URL.");
+        return;
+      }
+      loadBusinessProfile(slug);
+    })();
   </script>
 </body>
 </html>
