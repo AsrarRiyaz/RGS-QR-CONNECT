@@ -39,22 +39,23 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    html {
       width: 100%;
-      min-height: 100%;
-      min-height: 100dvh;
-      overflow-x: hidden;
       background: #ffffff;
-      touch-action: pan-x pan-y;
+      touch-action: manipulation;
       -webkit-text-size-adjust: 100%;
-      overscroll-behavior-y: contain;
     }
 
     body {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
+      touch-action: manipulation;
+      -webkit-overflow-scrolling: touch;
     }
 
     .hidden { display: none !important; }
@@ -63,12 +64,13 @@
       min-height: 100vh;
       min-height: 100dvh;
       width: 100%;
+      overflow-x: clip;
       display: flex;
       flex-direction: column;
       background: var(--bg);
     }
 
-    /* Ultra-subtle top progress hairline (no bulky loading screen) */
+    /* Ultra-subtle top progress hairline */
     .top-progress {
       position: fixed;
       top: 0;
@@ -373,21 +375,21 @@
       display: flex;
       flex-direction: column;
       width: 100%;
-      min-height: 0;
       background: #ffffff;
       position: relative;
     }
     .custom-theme-frame {
       width: 100%;
-      flex: 1;
-      height: 100%;
-      min-height: calc(100dvh - 58px);
+      height: calc(100vh - 58px);
+      height: calc(100dvh - 58px);
       border: none;
       display: block;
       background: #ffffff;
+      -webkit-overflow-scrolling: touch;
     }
     .app-shell.no-footer .custom-theme-frame {
-      min-height: 100dvh;
+      height: 100vh;
+      height: 100dvh;
     }
 
     /* Professional Blocked / Unavailable & Error States */
@@ -421,9 +423,7 @@
     .state-banner.neutral {
       background: linear-gradient(90deg, #0f172a, #0284c7);
     }
-    .state-body {
-      padding: 34px 26px 28px;
-    }
+    .state-body { padding: 34px 26px 28px; }
     .state-icon {
       width: 68px;
       height: 68px;
@@ -617,11 +617,7 @@
     .inq-badge.ok { background: #dcfce7; color: #15803d; }
 
     /* Animated Green Tick Success Screen */
-    .inq-success {
-      padding: 34px 24px 28px;
-      text-align: center;
-      overflow-y: auto;
-    }
+    .inq-success { padding: 34px 24px 28px; text-align: center; overflow-y: auto; }
     .success-tick-wrap {
       width: 78px;
       height: 78px;
@@ -638,10 +634,7 @@
       0% { transform: scale(0.5); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
-    .success-tick-svg {
-      width: 46px;
-      height: 46px;
-    }
+    .success-tick-svg { width: 46px; height: 46px; }
     .success-tick-circle {
       stroke: #16a34a;
       stroke-width: 3;
@@ -658,14 +651,8 @@
       stroke-dashoffset: 48;
       animation: drawStroke 0.32s 0.35s ease-out forwards;
     }
-    @keyframes drawStroke {
-      to { stroke-dashoffset: 0; }
-    }
-    .success-title {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--text);
-    }
+    @keyframes drawStroke { to { stroke-dashoffset: 0; } }
+    .success-title { font-size: 20px; font-weight: 800; color: var(--text); }
     .success-req-pill {
       display: inline-block;
       margin-top: 10px;
@@ -677,18 +664,8 @@
       font-size: 12px;
       font-weight: 700;
     }
-    .success-desc {
-      margin-top: 12px;
-      font-size: 13.5px;
-      color: var(--text-muted);
-      line-height: 1.6;
-    }
-    .success-actions {
-      margin-top: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .success-desc { margin-top: 12px; font-size: 13.5px; color: var(--text-muted); line-height: 1.6; }
+    .success-actions { margin-top: 22px; display: flex; flex-direction: column; gap: 8px; }
 
     /* Toast */
     .toast {
@@ -764,13 +741,8 @@
       .footer-brand { background: #ffffff; border-top: 1px solid var(--border); padding: 14px 24px 18px; }
     }
 
-    /* Mobile Input Sizing (16px prevents iOS Safari auto-zoom on focus) */
-    @media (max-width: 768px) {
-      .fc { font-size: 16px; }
-    }
-    @media (max-width: 480px) {
-      .grid2 { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 768px) { .fc { font-size: 16px; } }
+    @media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
     @media (max-width: 360px) {
       .quick-actions { gap: 7px; }
       .action-tile { font-size: 11px; padding: 10px 4px; }
@@ -837,6 +809,7 @@
         id="customThemeFrame"
         class="custom-theme-frame"
         title="Business Profile Website"
+        scrolling="yes"
         sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-presentation"
       ></iframe>
     </section>
@@ -912,7 +885,7 @@
     </footer>
   </div>
 
-  <!-- CUSTOMER ENGAGEMENT FORM MODAL (WITH EMAIL OTP VERIFICATION & GREEN TICK SUCCESS) -->
+  <!-- CUSTOMER ENGAGEMENT FORM MODAL -->
   <div id="inquiryModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeCustomerInquiryModal()">
     <div class="modal-card">
       <div class="modal-header">
@@ -991,14 +964,11 @@
     let currentBusiness = null;
     let currentFingerprint = "";
 
-    /* Disable pinch/double-tap/Ctrl+wheel zoom across all devices */
+    /* Disable pinch & Ctrl+wheel zoom without blocking touch scroll */
     (function lockZoom() {
       ["gesturestart", "gesturechange", "gestureend"].forEach((evt) => {
         document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
       });
-      document.addEventListener("touchstart", (e) => {
-        if (e.touches && e.touches.length > 1) e.preventDefault();
-      }, { passive: false });
       document.addEventListener("wheel", (e) => {
         if (e.ctrlKey) e.preventDefault();
       }, { passive: false });
@@ -1100,13 +1070,11 @@
       const params = new URLSearchParams(window.location.search);
       const source = params.get("src") || "qr";
 
-      // 1. Instant 0ms render from local cache if previously visited
       const cached = readCachedBusiness(slug);
       if (cached && cached.businessId) {
         applyBusinessToView(cached);
       }
 
-      // 2. Fetch fresh data + record scan immediately
       try {
         const res = await fetch(API_URL, {
           method: "POST",
@@ -1224,17 +1192,15 @@ window.rgsCopyLink=function(){parent.postMessage({type:'RGS_COPY_LINK'},'*');};
 window.rgsShareProfile=function(){parent.postMessage({type:'RGS_SHARE'},'*');};
 window.rgsOpenInquiry=function(){parent.postMessage({type:'RGS_OPEN_HOST_INQUIRY'},'*');};
 ['gesturestart','gesturechange','gestureend'].forEach(function(ev){document.addEventListener(ev,function(e){e.preventDefault();},{passive:false});});
-document.addEventListener('touchstart',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
 document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault();},{passive:false});
 <\/script>`;
 
-      const baseCss = `<style>html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;max-width:100%;overflow-x:hidden;}</style>`;
+      const baseCss = `<style>html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-overflow-scrolling:touch;overflow-y:auto;}</style>`;
       const extraCss = theme.cssCode ? `<style>${theme.cssCode}</style>` : "";
       const extraJs = theme.jsCode ? `<script>${String(theme.jsCode).replace(/<\/script>/gi, "<\\/script>")}<\/script>` : "";
 
       let doc = compiledHtml;
       if (/<html[\s>]/i.test(doc) || /<!doctype/i.test(doc)) {
-        // Enforce non-zoomable viewport inside full HTML documents / websites
         doc = doc.replace(/<meta\s+name=["']viewport["'][^>]*>/i, "");
         if (/<head[\s>]/i.test(doc)) {
           doc = doc.replace(/<head([^>]*)>/i, `<head$1>${noZoomMeta}${baseCss}${rgsHelperScript}${extraCss}`);
@@ -1472,7 +1438,6 @@ document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault();},
           sourceSlug: currentBusiness ? (currentBusiness.slug || "") : ""
         });
 
-        // Reset form state and show professional green tick view
         document.getElementById("inquiryForm").reset();
         document.getElementById("inqVerifToken").value = "";
         document.getElementById("inqOtpBadge").className = "inq-badge";
@@ -1693,7 +1658,6 @@ document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault();},
         .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
-    /* Boot immediately without waiting for DOMContentLoaded */
     (function boot() {
       const slug = extractSlugFromUrl();
       if (!slug) {
